@@ -272,30 +272,31 @@ header{padding:6px 15px 9px}
 #app .time{display:flex;align-items:center;margin:0 0 0 auto;gap:12px}#app .time small{font-size:12px;white-space:nowrap}
 #app .gridMac{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(300px,1fr);gap:24px;align-items:start}
 #app .lane{display:flex;flex-direction:column;gap:14px;min-width:0}
-#app .lane>*{margin:0!important}#app .lane section{padding:19px;border:1px solid #e0e7ed;box-shadow:none}
-#app .cover{min-height:184px;padding:25px 29px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border-radius:19px}
+#app .lane>*{margin:0!important}#app .lane section{padding:16px;border:1px solid #e0e7ed;box-shadow:none}
+#app .cover{min-height:168px;padding:21px 25px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border-radius:19px}
 #app .cover strong{font-size:clamp(21px,2vw,30px);max-width:73%;line-height:1.4;letter-spacing:-.45px}
 #app .cover svg{max-width:35%;height:auto}#app .cover .cap{font-size:12px;letter-spacing:1.6px}
 #app .lane .group{font-size:19px;letter-spacing:-.4px;text-transform:none;padding:6px 0 0}
 #app .trailcards{border-radius:17px;border:1px solid #dfe6ef;overflow:hidden;background:white}
-#app .trailitem{padding:18px 21px;min-height:88px}#app .snip{line-height:1.55;font-size:15px;display:block;white-space:normal;max-height:none}
+#app .trailitem{padding:15px 19px;min-height:80px}#app .snip{line-height:1.55;font-size:15px;display:block;white-space:normal;max-height:none}
 #app .lane .strip{border-radius:15px;padding:17px}#app .lane .strip strong{font-size:15px}
 #app .lane .purpose{background:white;border:1px solid #dfe6ef;padding:13px 16px;border-radius:14px;text-align:left}
-#app .lane .unit{min-height:122px;padding:18px;border:1px solid #dfe6ef}
+#app .lane .unit{min-height:110px;padding:16px;border:1px solid #dfe6ef}
 #app .lane .unit strong,#app .trailitem strong{font-size:16px}
 #app .tools{justify-content:flex-end}
 #paper{width:min(780px,90vw)!important;max-width:90vw!important;margin:auto;border-radius:22px}#sheet{max-width:700px}
 #modal{justify-content:center}
-body{padding:0;--pad:max(40px,(100vw - 1200px)/2);background:#f2f5f9}
+body{padding:0;--pad:max(24px,(100vw - 1200px)/2);background:#f2f5f9}
 #switch{display:none}
-#app>header{display:grid;grid-template-columns:1fr min(604px,calc(40vw + 28px)) 1fr;gap:0}
+#app>header{display:grid;grid-template-columns:1fr calc(5 * clamp(72px,8.1vw,116px) + 24px) 1fr;gap:0}
 .idGroup,.researchTools{display:flex;align-items:center;gap:9px}
-#app header footer{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;width:100%;height:60px}
+#app header footer{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;height:60px}
 #app .headline{padding-inline:var(--pad);gap:16px;flex-wrap:wrap}
 #app .researchTools button{min-height:34px}
 #app .researchTools .push{margin:0}
 #app .time{gap:9px}
 #app .time small{white-space:normal}
+#app header .workspaceJump{min-height:34px}
 .workspaceJump{justify-self:end;background:#163652;color:white;border-radius:10px;font-size:13px;width:103px;height:34px;min-height:34px}
 body>.workspaceJump{position:fixed;top:13px;z-index:10;background:#006e60}
 body:not(.trading)>.workspaceJump{display:none}
@@ -303,7 +304,9 @@ body>.workspaceJump.compact{width:84px;font-size:12px}
 .reportMetrics .line{padding:9px 0;border-top:1px solid #e1e8ef}
 .reportMetrics small{display:block;margin-bottom:9px}
 #app .lane,.headline{overflow-wrap:anywhere}
+@media(max-width:1100px){#app footer button svg{display:none}}
 @media(max-width:1160px){
+ #app .workspaceJump{width:84px;font-size:12px}
  #app .gridMac{gap:15px}
  #app .tabs button{padding-inline:11px}
  #app .headline{gap:10px}
@@ -1104,6 +1107,11 @@ function positionJump(){
  let right=edge
  try{
   const doc=frame?.contentDocument
+  // The current Dashboard reserves a native link in its header. Keep the overlay only for older builds and login.
+  if(doc?.getElementById('researchSwitch')?.offsetWidth){
+   researchJump.hidden=true
+   return
+  }
   const controls=doc?.querySelector('.v491-header-controls')?.getBoundingClientRect()
   if(controls?.width)right=Math.max(edge,innerWidth-controls.left+10)
   const tabs=doc?.querySelector('#tabsMain')?.getBoundingClientRect()
@@ -1114,11 +1122,19 @@ function positionJump(){
  }catch{researchJump.hidden=false}
  researchJump.style.right=right+'px'
 }
+function followResearchLink(event){
+ if(!desktopMedia.matches || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return
+ if(!event.target.closest?.('#researchSwitch'))return
+ event.preventDefault()
+ workspace(false)
+ tradeJump.focus({preventScroll:true})
+}
 function observeTrading(){
  tradingObserver?.disconnect()
  if(!desktopMedia.matches)return
  const doc=desk.querySelector('iframe')?.contentDocument
  if(doc?.body){
+  doc.addEventListener('click',followResearchLink)
   tradingObserver=new MutationObserver(()=>{
    if(desk.hidden || layoutFrame)return
    layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;positionJump()})
