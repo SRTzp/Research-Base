@@ -83,6 +83,15 @@ body{--os-top:env(safe-area-inset-top,0px);--os-rail:16px;padding-top:var(--os-t
 #switch:before{inset:-14px 0}
 #chooser{top:calc(var(--os-top) + var(--os-rail) + 10px)}
 #app,#desk{height:calc(100dvh - var(--os-top) - var(--os-rail))}
+/* Keep the open chooser at its previous height; limit the pull target to the header gap. */
+@media(max-width:759px) and (orientation:portrait){
+ body{--os-rail:10px}
+ #switch{width:126px}
+ #switch i{transform:translateY(1px)}
+ #switch::before{inset:0 0 -6px}
+ #switch[aria-expanded=true] i{transform:translateY(9px)}
+ #chooser{top:calc(var(--os-top) + 26px)}
+}
 main{padding:0 15px 32px;scroll-padding-top:6px}
 .tabs{background:#e2ebed;margin:0 14px 6px}
 .time{display:flex;justify-content:space-between;align-items:center;color:#55717a;font-size:12px;margin:6px 1px 11px}
