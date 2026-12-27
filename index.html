@@ -204,6 +204,20 @@ header{padding:6px 15px 9px}
 #app .line .term{display:inline}
 #app .time #state{overflow-wrap:anywhere}
 #paper .story h3{flex-wrap:wrap}
+
+#sheet>.line{gap:10px;padding:9px 14px}
+#sheet>.line h3{flex:1;min-width:0;overflow-wrap:anywhere;font-size:16px}
+#sheet>.line button,#paper .readerbar button,#gloss button{min-height:44px;min-width:44px}
+#sheet .sheetback,#paper #return{font-size:16px;font-weight:650;color:#174d74;white-space:nowrap}
+#sheet .sheetback{flex:none}
+#paper .readerbar span{letter-spacing:1px;text-transform:uppercase}
+#paper .story p{white-space:pre-line;line-height:1.8}
+#paper .story p+p{margin-top:16px}
+#paper article.selected h3{text-decoration:none}
+#paper article.selected h3 span{background:#deebf5;padding:3px 7px;border-radius:8px;font:600 15px system-ui;opacity:1}
+#paper #jump{padding-left:16px}
+#inside .meaning{line-height:1.65}
+#inside p{white-space:pre-line;overflow-wrap:anywhere}
 </style>
 <button id="switch" aria-label="สลับแอป" aria-controls="chooser" aria-expanded="false"><i></i></button>
 <div id="curtain" hidden></div>
@@ -215,7 +229,7 @@ header{padding:6px 15px 9px}
 <div id="app">
 <header><span id="brand"></span><h1></h1><button class="chip push" data-a="catalog" aria-label="Research ฟังก์ชันทั้งหมด">เมนู ⌄</button><button class="icon" data-a="saved" aria-label="รายการที่เก็บ"></button><button class="chip" data-a="ask">✧ AI</button></header>
 <nav class="tabs"></nav><main></main><footer></footer>
-<div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"><div class="line"><h3 id="heading"></h3><button class="icon" data-a="close" aria-label="ปิด">✕</button></div><div id="inside"></div></div></div>
+<div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"><div class="line"><button type="button" class="sheetback" data-a="back">‹ กลับ</button><h3 id="heading"></h3><button class="icon" data-a="close" aria-label="ปิด">✕</button></div><div id="inside"></div></div></div>
 <div id="toast" role="status" hidden></div></div>
 <script>
 const to64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)}
@@ -359,9 +373,22 @@ let page=0,tabs=[0,0,0,0,0],filter=0,region=0,scenario=1,stock=0,model=0,person=
 const current=()=>page+''+tabs[page]
 const titles=['Morning Brief','ข่าวของฉัน','Weekly Review','Global Macro','Fund Flow','Macro Scenarios','Equity Thesis','Valuation Model','Earnings Review','Investor Watch','Investor Debate','Disclosures','Connections','Opportunities','Research Memory']
 function toast(s){const t=$('#toast');t.hidden=false;t.textContent=s;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2100)}
-function background(value){document.querySelectorAll("header,nav,main,footer").forEach(el=>el.inert=value)}
-function sheet(title,html){if(modal.hidden)previous=document.activeElement;background(true);$('#heading').textContent=title;inside.innerHTML=html;annotate(inside);modal.hidden=false;inside.scrollTop=0;$('#sheet button').focus({preventScroll:true})}
-function close(){inside.innerHTML='';background(false);modal.hidden=true;if(previous?.isConnected)previous.focus({preventScroll:true})}
+function background(value){$("#switch").inert=value;document.querySelectorAll("header,nav,main,footer").forEach(el=>el.inert=value)}
+const sheetTrail=[]
+function backSheet(){
+ const last=sheetTrail.pop()
+ if(!last)return close()
+ $('#heading').textContent=last.title
+ inside.replaceChildren(...last.nodes)
+ inside.scrollTop=last.y
+ if(last.focus?.isConnected)last.focus.focus({preventScroll:true})
+ else $('#sheet button').focus({preventScroll:true})
+}
+function sheet(title,html){
+ if(!modal.hidden&&$('#heading').textContent!==title){
+  sheetTrail.push({title:$('#heading').textContent,y:inside.scrollTop,nodes:Array.from(inside.childNodes),focus:document.activeElement})
+ }if(modal.hidden)previous=document.activeElement;background(true);$('#heading').textContent=title;inside.innerHTML=html;annotate(inside);modal.hidden=false;inside.scrollTop=0;$('#sheet button').focus({preventScroll:true})}
+function close(){sheetTrail.length=0;if(modal.hidden)return;inside.innerHTML='';background(false);modal.hidden=true;if(previous?.isConnected)previous.focus({preventScroll:true})}
 const features=[
 [['Morning Brief','Overnight Market Recap','What Changed Since Yesterday','Audio Briefing*'],['Personalized News','Portfolio Keywords','Source Review'],['Weekly Deep Review','Market Narrative Tracking']],
 [['Global Economic Analysis','Growth & Inflation Model','Global Liquidity','Central Bank Intelligence'],['Fund Flow & Price Signals','Cross-Asset Divergence','Geopolitical Risk'],['Macro Scenario Analysis','Market Expectations','Historical Analogy*']],
@@ -513,7 +540,7 @@ function render(reset=true){theme()
 }
 function action(id){
  const [k,v]=id.split(':'),j=+v
- if(k==='close')return close()
+ if(k==='back')return backSheet();if(k==='close')return close()
  if(k==='pair')return pairNow()
  if(k==='forget'){if(confirm('ลบสิทธิ์อ่านและบันทึก Research บนเครื่องนี้?')){localStorage.removeItem(cacheKey);device('delete').then(()=>location.reload())}return}
  if(k==='sync')return sync()
@@ -582,7 +609,7 @@ function action(id){
  render(false)
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)action(el.dataset.a);else if(e.target===modal)close()})
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!paper.open)close()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!paper.open&&!modal.hidden){e.preventDefault();if(!e.repeat)backSheet()}})
 main.oninput=e=>{
  const x=e.target,k=x.dataset.k;if(x.tagName==='INPUT')x.dataset.draft='1'
  if(/^(rating|weight)/.test(x.id)){const isRating=x.id.startsWith('rating');(isRating?rating:weights)[Number(x.id.slice(-1))]=x.value===''?null:x.valueAsNumber;$('#score').replaceChildren();return}
@@ -676,7 +703,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-term]')
  if(el){e.preventDefault();e.stopImmediatePropagation();explain(el.dataset.term)}
 },true)
-document.addEventListener('keydown',e=>{if(tip.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();tip.close()}},true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&(tip.open||e.repeat)){e.preventDefault();e.stopImmediatePropagation();if(tip.open&&!e.repeat)tip.close()}},true)
 const root=$('#app')
 
 const labels={Morning:'เช้านี้',Overnight:'ข้ามคืน',Change:'สิ่งที่เปลี่ยน',Weekly:'สัปดาห์นี้',Monthly:'เดือนนี้',Global:'ภาพรวมโลก',Growth:'การเติบโต',Inflation:'เงินเฟ้อ',Liquidity:'สภาพคล่อง',Policy:'นโยบาย',Flow:'กระแสเงิน',Divergence:'สัญญาณสวนทาง',Risk:'ความเสี่ยง',Scenario:'สถานการณ์',Expectations:'ตลาดคาดอะไร',History:'เทียบอดีต',Thesis:'สมมติฐาน',Business:'ธุรกิจ',Bull:'Bull case',Bear:'Bear case',Supply:'ห่วงโซ่อุปทาน',Forecast:'ประมาณการ',Peers:'เทียบคู่แข่ง',Earnings:'ผลประกอบการ',Guidance:'เป้าผู้บริหาร',Call:'ประชุมงบ',Following:'เสียงที่น่าติดตาม',CEO:'ผู้บริหาร',Fed:'ธนาคารกลาง',Views:'มุมมอง',Disagreement:'มุมต่าง',Holdings:'การถือครอง',Event:'เหตุการณ์',Asset:'สินทรัพย์',Impact:'ผลกระทบ',Second:'ผลต่อเนื่อง',Ideas:'โอกาส',Blind:'จุดที่อาจมองข้าม',ai:'AI Conclusion',watch:'Watch next'}
@@ -744,8 +771,37 @@ function report(){
 const paper=document.createElement('dialog')
 paper.id='paper';paper.setAttribute('aria-label','อ่านบทวิเคราะห์');document.body.append(paper)
 function dismiss(){if(paper.open){paper.close();paper.replaceChildren()}}
-function exitReader(){if(history.state?.reader)history.back();else dismiss()}
-window.addEventListener('popstate',dismiss)
+let leaving=false
+function exitReader(){
+ if(!paper.open||leaving||tip.open)return
+ if(history.state?.reader){leaving=true;history.back()}else dismiss()
+}
+function leftSwipe(start,x,y,time,width){
+ const dx=start.x-x,dy=Math.abs(start.y-y)
+ return start.x>=32&&start.x<=width-32&&time-start.t<=650&&dx>=Math.max(88,width*.23)&&dy<36&&dx>dy*2.5
+}
+function readerSwipe(scroll){
+ let start=null
+ const selected=()=>!!window.getSelection()?.toString()
+ scroll.addEventListener('touchstart',e=>{
+  start=null
+  if(e.touches.length!==1||selected()||e.target.closest('a,button,input,select,textarea,summary,details,[contenteditable]'))return
+  const t=e.touches[0]
+  start={x:t.clientX,y:t.clientY,t:e.timeStamp,id:t.identifier,top:scroll.scrollTop}
+ },{passive:true})
+ scroll.addEventListener('touchmove',e=>{
+  if(start&&(e.touches.length!==1||Math.abs(e.touches[0].clientY-start.y)>36))start=null
+ },{passive:true})
+ scroll.addEventListener('touchcancel',()=>{start=null},{passive:true})
+ scroll.addEventListener('touchend',e=>{
+  const from=start,t=e.changedTouches[0];start=null
+  if(!from||e.touches.length||!t||t.identifier!==from.id||selected()||Math.abs(from.top-scroll.scrollTop)>6)return
+  if(leftSwipe(from,t.clientX,t.clientY,e.timeStamp,window.innerWidth))exitReader()
+ },{passive:true})
+}
+function paragraphs(v){return v.split(/\n+/).filter(t=>t.trim()).map(t=>p(esc(t))).join('')}
+
+window.addEventListener('popstate',()=>{leaving=false;if(tip.open)tip.close();dismiss()})
 paper.oncancel=e=>{e.preventDefault();exitReader()}
 function inspect(target,i=page){
  const s=data[pages[i]],entriesAll=entries(i)
@@ -754,12 +810,19 @@ function inspect(target,i=page){
  const menu=sections.map(({k},j)=>'<option value="'+j+'">'+String(j+1).padStart(2,'0')+' · '+esc(groupFor(k))+' / '+esc(nameOf(k))+'</option>').join('')
  if(!paper.open){history.pushState({reader:true},'',location.href);paper.showModal()}
  paper.style.setProperty('--accent','#12486b')
- paper.innerHTML='<div class="readerbar"><button id="return">‹　'+pages[page]+'</button><span>READER</span><button id="size" aria-label="ขนาดตัวอักษร">ก / ก+</button></div><select id="jump" aria-label="เลือกหัวข้อ"><option value="">สารบัญ · '+pages[i]+'</option>'+menu+'</select><div id="progress"></div><div class="scrolltext"><section class="story"><div class="kicker">'+pages[i].toUpperCase()+'　·　'+esc(data.date)+'</div><h2>'+esc(s.title)+'</h2>'+sections.map(({k,v},j)=>'<article class="'+(k==='ai'||k==='watch'?k:'')+'" data-part="'+esc(k)+'"><h3><span>'+String(j+1).padStart(2,'0')+'</span>'+esc(nameOf(k))+'</h3>'+p(esc(v))+'</article>').join('')+hiddenSources(s)+'<button class="primary" id="finish">กลับไปหน้าสรุป</button></section></div>'
- const scroll=paper.querySelector('.scrolltext')
+ paper.innerHTML='<div class="readerbar"><button id="return">‹ กลับ</button><span>'+pages[i]+' · Reader</span><button id="size" aria-label="ขนาดตัวอักษร">ก / ก+</button></div><select id="jump" aria-label="เลือกหัวข้อ"><option value="">สารบัญ · '+pages[i]+'</option>'+menu+'</select><div id="progress"></div><div class="scrolltext"><section class="story"><div class="kicker">'+pages[i].toUpperCase()+'　·　'+esc(data.date)+'</div><h2>'+esc(s.title)+'</h2>'+sections.map(({k,v},j)=>'<article class="'+(k==='ai'||k==='watch'?k:'')+'" data-part="'+esc(k)+'"><h3><span>'+String(j+1).padStart(2,'0')+'</span>'+esc(nameOf(k))+'</h3>'+paragraphs(v)+'</article>').join('')+hiddenSources(s)+'<button class="primary" id="finish">กลับไปหน้าสรุป</button></section></div>'
+ const scroll=paper.querySelector('.scrolltext');readerSwipe(scroll);paper.querySelector('#return').focus({preventScroll:true})
  paper.classList.toggle('bigger',largeText)
- const progress=()=>paper.querySelector('#progress').style.setProperty('--read',Math.min(100,100*scroll.scrollTop/Math.max(1,scroll.scrollHeight-scroll.clientHeight))+'%')
+ const progress=()=>paper.querySelector('#progress')?.style.setProperty('--read',Math.min(100,100*scroll.scrollTop/Math.max(1,scroll.scrollHeight-scroll.clientHeight))+'%')
  scroll.onscroll=progress
- const resize=()=>{largeText=!largeText;paper.classList.toggle('bigger',largeText);progress()}
+ const resize=()=>{
+ const top=scroll.getBoundingClientRect().top
+ const anchor=Array.from(scroll.querySelectorAll('article')).find(n=>n.getBoundingClientRect().bottom>top)
+ const before=anchor?.getBoundingClientRect().top
+ largeText=!largeText;paper.classList.toggle('bigger',largeText)
+ if(anchor&&before<=top+18)scroll.scrollTop+=anchor.getBoundingClientRect().top-before
+ progress()
+ }
  paper.querySelector('#size').onclick=resize
  paper.querySelector('#return').onclick=exitReader
  paper.querySelector('#finish').onclick=exitReader
