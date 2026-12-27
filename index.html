@@ -218,6 +218,32 @@ header{padding:6px 15px 9px}
 #paper #jump{padding-left:16px}
 #inside .meaning{line-height:1.65}
 #inside p{white-space:pre-line;overflow-wrap:anywhere}
+#inputOrigin details{margin:5px 0;padding:0;border:0}#inputOrigin summary{font-size:14px;color:#17548e;padding:10px 0}#inputOrigin p{white-space:pre-line;overflow-wrap:anywhere;font-size:15px}#inputOrigin .source{font-size:14px}
+#app header{padding-block:3px 7px}
+#app header button,#app .tools button,#app .opts button,#app .primary{min-height:44px}
+#app header .icon{width:44px}
+#app .tabs button{min-height:37px}
+#app .tabs button[aria-pressed=true],#app .opts button[aria-pressed=true]{box-shadow:0 1px 4px #152d4f1a,0 0 0 .5px #19395b0e;background:white;color:#183854}
+#app .tabs,#app .opts{background:#dfe6efcc}
+#app .time{gap:7px;margin:0}
+#app .time button{min-height:41px}
+#app .purpose{margin:-3px 0 5px;min-height:41px}
+#app .purpose em{color:#26547f;font-size:13px}
+#app .group{letter-spacing:1.1px;color:#4b6179}
+#app .cover strong{letter-spacing:-.15px;line-height:1.46}
+#app .snip{line-height:1.62}
+#app input:not([type=range]),#app textarea{font-size:16px}
+#app input[type=range]{min-height:36px;margin-block:0}
+#app .fields input,#app #out,#app #priceDate,.line b{font-variant-numeric:tabular-nums}
+#app footer button{min-height:56px}
+#app footer button[aria-pressed=true]{background:transparent;border-top-color:transparent;color:#09579e;font-weight:700}
+#app footer button[aria-pressed=true] svg{stroke-width:2.25}
+#app button:focus-visible,#paper button:focus-visible,#paper select:focus-visible{outline:2px solid #3075c3;outline-offset:2px}
+#app .time #state{font-variant-numeric:tabular-nums}
+#app .autoFill{background:#e0f2eb;color:#126045;border-radius:7px;padding:3px 7px;font-size:12px;display:inline-block;white-space:nowrap}
+#app #priceDate{display:block;line-height:1.45}
+@media(max-width:359px){#app .time{gap:1px}#app .opts button{font-size:12px}#app .matrix{grid-template-columns:1fr}#app .unit:nth-last-child(1):nth-child(odd){grid-column:auto}}
+@media(prefers-reduced-motion:no-preference){#app .trailitem:active,#app .unit:active,#app .strip:active,#app .cover:active{opacity:.82}}
 </style>
 <button id="switch" aria-label="สลับแอป" aria-controls="chooser" aria-expanded="false"><i></i></button>
 <div id="curtain" hidden></div>
@@ -406,10 +432,54 @@ let data,local={},cacheKey,issue='',loading=false,inputs={},rating=[null,null,nu
 const idx=()=>page*3+tabs[page],cur=()=>data[pages[page]],parts=s=>Object.fromEntries([...s.facts.matchAll(/^\s*\[([a-zA-Z]+)\]\s*([^\n]*)/gm)].map(x=>[x[1],x[2].trim()])),plain=s=>s.facts.replace(/^\[Model\].*$/gmi,'').replace(/^\[([A-Za-z]+)\]\s*/gm,'$1 · ').trim()
 const getData=()=>parts(cur()),sources=s=>[...new Set(s.source.trim().split(/\s+/))].map((url,i)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(i+1)+'. '+esc(new URL(url).hostname)+' ↗</a>').join('')
 const persist=()=>{try{localStorage.setItem(cacheKey,JSON.stringify(local));return true}catch{toast('บันทึกในเครื่องไม่ได้');return false}}
+
+let autoData=null,edited=new Set()
+function modelData(report){
+ const fields=(parts(report.Stocks).Model||'').split('|').map(x=>x.trim())
+ const [sym,ccy,price,eps,fcfe,date,period,cfo,capex,netDebt,shares,ref]=fields
+ const validDate=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d&&d<=report.date
+ const num=x=>/^-?\d+(?:\.\d+)?$/.test(x)&&Number.isFinite(+x)?+x:null
+ const symbol=/^[A-Z0-9][A-Z0-9.&_-]{0,18}$/i.test(sym||'')&&!/^(NA|NONE|NULL)$/i.test(sym)&&['USD','THB'].includes(ccy)
+ const value={sym:symbol?sym:'',currency:ccy==='THB'?'THB':'USD',price:'',eps:'',fcf:'',asof:'',pe:20,g:8,r:10,t:2}
+ const out={value,reason:'รอข้อมูล FCFE ต่อหุ้นที่ยืนยันได้',ref:'',period:'',method:'',math:''}
+ if(!symbol)return out
+ if(validDate(date)&&num(price)>0){value.price=+price;value.asof=date}
+ if(num(eps)!==null)value.eps=+eps
+ if(fields.length===6&&num(fcfe)!==null){
+  value.fcf=+fcfe;out.method='จากรายงานเดิม · ตรวจงวดกับแหล่งอ้างอิง';return out
+ }
+ if(!validDate(period)||!report.Stocks.source.split(/\s+/).includes(ref)||!/^https:\/\//.test(ref||'')){
+  out.reason='ยังยืนยันงวดหรือแหล่งงบไม่ได้';return out
+ }
+ out.ref=ref;out.period=period
+ if([cfo,capex,netDebt,shares].every(x=>num(x)!==null)&&+capex>=0&&+shares>0){
+  const answer=(+cfo-Number(capex)+Number(netDebt))/Number(shares)
+  if(!Number.isFinite(answer))return out
+  if(num(fcfe)!==null&&Math.abs(answer-Number(fcfe))>Math.max(.01,Math.abs(answer)*.005)){
+   out.reason='FCFE ในรายงานไม่ตรงกับตัวเลขงบ · รอตรวจสอบ';return out
+  }
+  value.fcf=+answer.toFixed(6)
+  out.method='คำนวณจากงบ'
+  out.math='(CFO − CapEx + เงินกู้สุทธิ) ÷ จำนวนหุ้นปรับลดเฉลี่ย'+
+   '\n('+cfo+' − '+capex+' + ('+netDebt+')) ÷ '+shares+' = '+value.fcf+' '+ccy+' / หุ้น'
+ }else if(num(fcfe)!==null&&[cfo,capex,netDebt,shares].every(x=>x==='NA')){
+  value.fcf=Number(fcfe);out.method='FCFE ต่อหุ้นจากแหล่งอ้างอิง'
+ }else out.reason='งบไม่ครบสำหรับคำนวณ FCFE ต่อหุ้น'
+ return out
+}
 function setDefaults(){
- const [sym,currency,price,eps,fcf,asof]=(parts(data.Stocks).Model||'').split('|').map(x=>x.trim())
- const value=x=>Number.isFinite(+x)&&+x>0?+x:''
- inputs={sym:sym&&sym!=='NA'?sym:'',currency:currency==='THB'?'THB':'USD',price:asof&&/^\d{4}-\d\d-\d\d$/.test(asof)?value(price):'',eps:value(eps),fcf:value(fcf),asof:asof||'',pe:20,g:8,r:10,t:2}
+ autoData=modelData(data);edited.clear();inputs={...autoData.value}
+}
+function provenance(){
+ const a=autoData,c=inputs
+ if(!a)return ''
+ const linked=c.sym&&c.sym===a.value.sym&&c.currency===a.value.currency
+ if(!linked)return sub('กรอกเอง · Auto ใช้กับหุ้นหลักในรายงาน'+(a.value.sym?' '+esc(a.value.sym):'')+' เท่านั้น')
+ const k=model?'fcf':'eps',label=model?'FCFE':'EPS'
+ const text=edited.has(k)?label+' · แก้ไขเอง':c[k]===''?(model?a.reason:'ยังไม่มี EPS คาดการณ์ที่ยืนยันได้'):label+' · '+(model?a.method:'จากรายงาน')
+ const reportLink=model&&!edited.has('fcf')&&a.ref?'<a class="source" target="_blank" rel="noopener noreferrer" href="'+esc(a.ref)+'">ตรวจงบต้นทาง ↗</a>':''
+ const details=model&&!edited.has('fcf')&&a.math?p(esc(a.math)):''
+ return '<details><summary>'+(!edited.has(k)&&c[k]!==''?'<span class="autoFill">Auto</span>　':'')+esc(text)+(model&&!edited.has('fcf')&&a.period?' · TTM '+esc(a.period):'')+'</summary>'+details+sub('ฉบับ '+esc(data.date)+' · เฉพาะหุ้นหลัก ค่าที่แก้เองใช้เฉพาะการทดลองนี้')+(reportLink||sources(data.Stocks))+'</details>'
 }
 async function sync(){
  if(loading)return
@@ -486,12 +556,12 @@ function go(code){close();page=+code[0];tabs[page]=+code[1];render()}
 function numeric(k,label){return field(k,label,inputs[k],'number')}
 function valuationUI(){
  const c=inputs
- return section('Valuation',opts('model',['Forward P/E','DCF','Reverse DCF'],model)+p(sub('กรอกข้อมูลที่ขาดในสกุลเดียวกัน · สมมติฐานด้านล่างปรับได้'))+field('sym','Ticker',c.sym)+opts('currency',['USD','THB'],+(c.currency==='THB'))+'<div class="fields">'+numeric('price','ราคาต่อหุ้น')+(model?numeric('fcf','FCFE / หุ้น TTM'):numeric('eps','EPS ปีหน้า'))+'</div>'+'<span id="priceDate">'+sub(c.asof&&c.price?'วันที่ราคาจากรายงาน '+esc(c.asof):'ตรวจวันที่ราคาก่อนคำนวณ')+'</span>'+(model?slider('g','Growth 5Y',-30,60,0.5,c.g,'%')+slider('r','Discount rate',4,25,0.25,c.r,'%')+slider('t','Terminal growth',0,5,0.25,c.t,'%'):slider('pe','Target P/E',1,100,0.5,c.pe))+'<div id="out" aria-live="polite">'+output()+'</div>'+tools(chip('snapshot','เก็บใน Memory'),chip('reset','คืนค่า')))+report()
+ return section('Valuation',opts('model',['Forward P/E','DCF','Reverse DCF'],model)+p(sub('เติมจากรายงานเมื่อมีข้อมูล · ปรับสมมติฐานได้'))+field('sym','Ticker',c.sym)+opts('currency',['USD','THB'],+(c.currency==='THB'))+'<div class="fields">'+numeric('price','ราคาต่อหุ้น')+(model?numeric('fcf','FCFE / หุ้น TTM'):numeric('eps','EPS ปีหน้า'))+'</div>'+'<span id="priceDate">'+sub(c.asof&&c.price?'วันที่ราคาจากรายงาน '+esc(c.asof):'ตรวจวันที่ราคาก่อนคำนวณ')+'</span><div id="inputOrigin">'+provenance()+'</div>'+(model?slider('g','Growth 5Y',-30,60,0.5,c.g,'%')+slider('r','Discount rate',4,25,0.25,c.r,'%')+slider('t','Terminal growth',0,5,0.25,c.t,'%'):slider('pe','Target P/E',1,100,0.5,c.pe))+'<div id="out" aria-live="polite">'+output()+'</div>'+tools(chip('snapshot','เก็บใน Memory'),chip('reset','ใช้ค่าจากรายงาน')))+report()
 }
 function valid(){const c=inputs;return c.sym.trim()&&c.price>0&&(model?c.fcf>0&&c.r>c.t:c.eps>0)&&[c.price,model?c.fcf:c.eps].every(Number.isFinite)}
 function output(){
  const c=inputs
- if(!valid())return note('ระบุ Ticker ราคา และ '+(model?'FCFE ต่อหุ้นที่เป็นบวก โดย Discount rate ต้องสูงกว่า Terminal growth':'EPS ปีหน้าที่เป็นบวก')+' ก่อนคำนวณ')
+ if(model&&c.fcf!==''&&c.fcf<=0)return note('FCFE ไม่เป็นบวก · งดคำนวณด้วยโมเดลเติบโตนี้');if(!valid())return note('ระบุ Ticker ราคา และ '+(model?'FCFE ต่อหุ้นที่เป็นบวก โดย Discount rate ต้องสูงกว่า Terminal growth':'EPS ปีหน้าที่เป็นบวก')+' ก่อนคำนวณ')
  const v=model?dcf(c,c.g):c.eps*c.pe,delta=(v/c.price-1)*100
  if(!Number.isFinite(delta)||!Number.isFinite(v))return note('ตรวจขนาดตัวเลข')
  let text='มูลค่าตามสมมติฐาน '+v.toFixed(2)+' '+c.currency+' · '+(Math.abs(delta)<0.05?'ใกล้เคียงราคา':(delta>0?'สูง':'ต่ำ')+'กว่าราคา '+Math.abs(delta).toFixed(1)+'%')
@@ -534,7 +604,7 @@ function render(reset=true){theme()
  if(route>=0&&!pathsToTake[route][1].includes(current()))route=-1
  if(route>=0)indexInRoute=pathsToTake[route][1].indexOf(current())
  const date=new Date(Date.now()+25200000).toISOString().slice(0,10)
- const stamp=(data.date===date?'Sync ':'ฉบับล่าสุด '+data.date+' · ')+new Date(data.saved).toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'})+' ICT'
+ const stamp=(data.date===date?'อัปเดต ':'ฉบับล่าสุด '+data.date+' · ')+new Date(data.saved).toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'})+' ICT'
  main.innerHTML=(route>=0?pathway():'')+'<div class="time"><small id="state">'+esc(issue||stamp)+'</small>'+b('sync','↻ Sync','pathlink')+(route<0?b('routes','Workflows ⌄','pathlink'):'')+'</div>'+b('guide','<span>'+esc(askHere())+'</span><em>Guide</em>','purpose')+specific()+nextStep()
  $('#state').dataset.stamp=stamp;annotate(main);main.scrollTop=reset?0:y
 }
@@ -582,13 +652,13 @@ function action(id){
  if(k==='model')model=j
  if(k==='filter')filter=j
  if(k==='node')node=j
- if(k==='currency'&&inputs.currency!==(j?'THB':'USD')){inputs.currency=j?'THB':'USD';inputs.price=inputs.fcf=inputs.eps=inputs.asof='';toast('เปลี่ยนสกุลเงิน · กรุณาระบุตัวเลขใหม่')}
- if(k==='reset')setDefaults()
+ if(k==='currency'&&inputs.currency!==(j?'THB':'USD')){edited=new Set(['fcf','eps','price']);inputs.currency=j?'THB':'USD';inputs.price=inputs.fcf=inputs.eps=inputs.asof='';toast('เปลี่ยนสกุลเงิน · กรุณาระบุตัวเลขใหม่')}
+ if(k==='reset'){setDefaults();toast('คืนค่าจากรายงานแล้ว')}
  if(k==='scenario')scenario=j
  if(k==='apply'){inputs.r=Math.min(25,Math.max(4,inputs.r+scenario-1));scenario=1;model=1;return go('21')}
  if(k==='snapshot'){
  if(!valid()||!$('#out')?.querySelector('b')){if(route>=0)indexInRoute=pathsToTake[route][1].indexOf('21');return toast('กรอกข้อมูลให้ครบก่อนบันทึก')}
- return addNote({title:inputs.sym+' · '+['P/E','DCF','Reverse DCF'][model],kind:'Model',body:$('#out').innerText+'\n'+Object.entries(inputs).map(([a,x])=>a+' '+x).join(' · ')})
+ return addNote({title:inputs.sym+' · '+['P/E','DCF','Reverse DCF'][model],kind:'Model',body:$('#out').innerText+'\n'+($('#inputOrigin summary')?.textContent||'กรอกเอง')+' · '+data.date+'\n'+Object.entries(inputs).map(([a,x])=>a+' '+x).join(' · ')})
  }
  if(k==='calculate'){
  if([...main.querySelectorAll('input[id^=rating],input[id^=weight]')].some(el=>!el.value.trim()))return toast('กรอกคะแนนและน้ำหนักให้ครบ');const r=rating.map((_,i)=>$('#rating'+i).valueAsNumber),w=weights.map((_,i)=>$('#weight'+i).valueAsNumber),sum=w.reduce((a,b)=>a+b,0)
@@ -618,6 +688,14 @@ main.oninput=e=>{
  if(x.id==='sym'&&inputs.sym!==x.value){for(const a of ['price','fcf','eps']){inputs[a]='';if($('#'+a))$('#'+a).value=''}inputs.asof=''}
  if(['price','sym'].includes(x.id)){inputs.asof='';$('#priceDate').textContent='ตรวจวันที่ราคาที่กรอกเอง'};inputs[x.id]=x.id==='sym'?x.value:x.value===''?'':+x.value
  }else return
+ if(!k){
+ edited.add(x.id)
+ if(x.id==='sym'&&inputs.sym.trim().toUpperCase()===autoData.value.sym.toUpperCase()&&autoData.value.sym&&inputs.currency===autoData.value.currency){
+  for(const a of ['price','fcf','eps','asof']){inputs[a]=autoData.value[a];edited.delete(a);if($('#'+a))$('#'+a).value=inputs[a]}
+  inputs.sym=autoData.value.sym;$('#priceDate').textContent=inputs.asof?'วันที่ราคาจากรายงาน '+inputs.asof:'ตรวจวันที่ราคาก่อนคำนวณ'
+ }
+ $('#inputOrigin').innerHTML=provenance()
+ }
  $('#out').innerHTML=output()
 }
 function hiddenSources(s,label='แหล่งอ้างอิง'){return '<details><summary>'+label+'</summary>'+sources(s)+'</details>'}
