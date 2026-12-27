@@ -73,6 +73,18 @@ button.term:active{background:#83cfc25c}
 #gloss{border:0;padding:17px 20px 22px;border-radius:22px;width:min(88vw,370px);color:#14263f;box-shadow:0 15px 50px #0c273633}
 #gloss::backdrop{background:#10283d55}
 #gloss strong{font-size:20px;color:#086458}#gloss h3{margin:8px 0}#gloss p{color:#395467;font-size:16px}
+/* The outer page owns the phone insets. Keep the handle below the island. */
+body{--os-top:env(safe-area-inset-top,0px);--os-rail:16px;padding-top:var(--os-top)}
+@media (max-width:759px) and (orientation:portrait){
+ body{--os-top:max(0px,calc(env(safe-area-inset-top,0px) - 8px))}
+}
+#switch{height:var(--os-rail);min-height:var(--os-rail)}
+#switch i{width:42px;height:4px}
+#switch:before{inset:-14px 0}
+#chooser{top:calc(var(--os-top) + var(--os-rail) + 10px)}
+#app,#desk{height:calc(100dvh - var(--os-top) - var(--os-rail))}
+#desk{background:white;padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - var(--inner-inset,0px)))}
+footer{padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
 <button id="switch" aria-label="สลับแอป" aria-controls="chooser" aria-expanded="false"><i></i></button>
 <div id="curtain" hidden></div>
@@ -540,6 +552,33 @@ function workspace(trading){
    const frame=document.createElement('iframe')
    frame.title='Trading Dashboard'
    frame.referrerPolicy='no-referrer'
+   frame.addEventListener('load',()=>{
+    const doc=frame.contentDocument
+    if(!doc||!doc.head||doc.location.pathname!=='/Dashboard/')return
+    const layout=doc.createElement('style')
+    layout.textContent=`
+    @media(max-width:759px){
+     html body #mainWrap[data-os-brand] #tabToday .v491-title h1::before,
+     html body #mainWrap[data-os-brand] #tabToday .dailyTools summary::before,
+     html body #mainWrap[data-os-brand] #tabFlow .v491-flow-head h1::before,
+     html body #mainWrap[data-os-brand] #tabWatch .watch-toolbar h1::before{display:none!important;content:none!important}
+    }`
+    doc.head.append(layout)
+    const wrap=doc.querySelector('#mainWrap')
+    const logo=doc.querySelector('header.topbar .brandMark')
+    if(!wrap||!logo)return
+    const probe=doc.createElement('div')
+    probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-bottom,0px)'
+    doc.body.append(probe)
+    const adjust=()=>{
+     wrap.toggleAttribute('data-os-brand',logo.getBoundingClientRect().height>0)
+     desk.style.setProperty('--inner-inset',probe.getBoundingClientRect().height+'px')
+    }
+    const observer=new ResizeObserver(adjust)
+    observer.observe(logo)
+    observer.observe(probe)
+    adjust()
+   })
    frame.src='https://srtzp.github.io/Dashboard/'
    desk.append(frame)
   }
