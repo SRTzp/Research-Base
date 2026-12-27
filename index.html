@@ -1351,10 +1351,38 @@ function followResearchLink(event){
  workspace(false)
  tradeJump.focus({preventScroll:true})
 }
+// Same-origin Dashboard receives its own number keys. Only the OS owns Backquote.
+function workspaceKey(event){
+ if(!matchMedia('(pointer: fine)').matches || event.defaultPrevented || event.repeat ||
+    event.isComposing || event.keyCode===229 || event.metaKey || event.ctrlKey ||
+    event.altKey || event.shiftKey || !chooser.hidden)return
+ const toggle=event.code==='Backquote'||event.key==='`'
+ const digit=/^Digit[1-5]$/.test(event.code)?event.code.slice(-1):event.key
+ if(!toggle&&(!desk.hidden||!data||!/^[1-5]$/.test(digit)))return
+ const frame=desk.querySelector('iframe')
+ const source=event.currentTarget
+ if(source!==document&&(desk.hidden||frame?.contentDocument!==source))return
+ const doc=desk.hidden?document:frame?.contentDocument
+ const editing=el=>el?.isContentEditable||el?.closest?.('input,textarea,select,[role="textbox"],[role="combobox"],[role="spinbutton"],[role="slider"]')
+ if(editing(event.composedPath()[0])||editing(doc?.activeElement)||
+    !modal.hidden||tip.open||paper.open||(doc&&Array.from(doc.querySelectorAll('dialog[open],[aria-modal="true"]')).some(el=>el.getClientRects().length)))return
+ event.preventDefault()
+ if(!toggle){
+  const index=Number(digit)-1
+  if(index!==page)action('page:'+index)
+  return
+ }
+ const trading=desk.hidden
+ workspace(trading)
+ if(trading)desk.querySelector('iframe')?.focus({preventScroll:true})
+ else (desktopMedia.matches?tradeJump:bar).focus({preventScroll:true})
+}
+document.addEventListener('keydown',workspaceKey)
 function observeTrading(){
  tradingObserver?.disconnect()
- if(!desktopMedia.matches)return
  const doc=desk.querySelector('iframe')?.contentDocument
+ doc?.addEventListener('keydown',workspaceKey)
+ if(!desktopMedia.matches)return
  if(doc?.body){
   doc.addEventListener('click',followResearchLink)
   tradingObserver=new MutationObserver(()=>{
