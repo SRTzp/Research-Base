@@ -496,7 +496,7 @@ function dcf(c,g){let v=0,a=(1+g/100)/(1+c.r/100);for(let k=1;k<=5;k++)v+=c.fcf*
 
 const questions=['เมื่อคืนมีอะไรเปลี่ยนไป?','ข่าวไหนกระทบหุ้นที่ติดตาม?','เรื่องไหนต้องตามในสัปดาห์นี้?','เศรษฐกิจกำลังเปลี่ยนไปทางไหน?','มีเงินไหลจริงหรือแค่ราคาขยับ?','ถ้าอัตราคิดลดเปลี่ยน มูลค่าจะเป็นยังไง?','อะไรยืนยันหรือหักล้าง Thesis?','ตลาดตั้งความหวังไว้สูงแค่ไหน?','กำไรเปลี่ยนเพราะอะไร?','ใครให้สัญญาณที่มีผลต่อตลาด?','ใครเปลี่ยนมุมมอง เพราะอะไร?','มีการเปิดเผยพอร์ตงวดใหม่ไหม?','เหตุการณ์นี้ส่งต่อไปยังสินทรัพย์ไหน?','ยังมีผลกระทบอะไรที่มองข้าม?','สิ่งที่เคยคาดไว้ตรงกับผลจริงไหม?']
 const lessons=questions.map(q=>[q]),valuation=[['กำไรที่คาดไว้รองรับราคาไหม?'],['กระแสเงินสดรองรับราคาไหม?'],['ต้องโตปีละเท่าไรจึงคุ้มราคา?']]
-const tags=['Morning Overnight Change','', 'Weekly Monthly','Global Growth Inflation Liquidity Policy','Flow Divergence Risk','Scenario Expectations History','Thesis Business Bull Bear Supply','Forecast Peers','Earnings Guidance Call','Following CEO Fed','Views Disagreement','Holdings','Event Asset Impact Second','Ideas Blind',''].map(x=>x.split(' ').filter(Boolean))
+const tags=['Morning Overnight Change','', 'Weekly Baseline Monthly','Global Growth Inflation Liquidity Policy','Flow Divergence Risk','Scenario Expectations History','Thesis Business Bull Bear Supply','Forecast Peers','Earnings Guidance Call','Following CEO Fed','Views Disagreement','Holdings','Event Asset Impact Second','Ideas Blind',''].map(x=>x.split(' ').filter(Boolean))
 let data,local={},cacheKey,issue='',loading=false,inputs={},rating=[null,null,null],weights=[40,35,25]
 const idx=()=>page*3+tabs[page],cur=()=>data[pages[page]],parts=s=>Object.fromEntries([...s.facts.matchAll(/^\s*\[([a-zA-Z]+)\]\s*([^\n]*)/gm)].map(x=>[x[1],x[2].trim()])),plain=s=>s.facts.replace(/^\[Model\].*$/gmi,'').replace(/^\[([A-Za-z]+)\]\s*/gm,'$1 · ').trim()
 const getData=()=>parts(cur()),sources=s=>[...new Set(s.source.trim().split(/\s+/))].map((url,i)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(i+1)+'. '+esc(new URL(url).hostname)+' ↗</a>').join('')
@@ -611,6 +611,12 @@ function previousNote(){
  return old?section('ก่อนหน้า · '+esc(data.previous?.date||prior.date),detail(esc(old.title),esc(old.conclusion))):note('รอรายงานอีกวันเพื่อเทียบการเปลี่ยนแปลง')
 }
 const field=(k,label,v='',type='text')=>'<label>'+label+'<input type="'+type+'" id="'+k+'" value="'+esc(v)+'"></label>'
+function briefFeed(){
+ const fs=entries(0).filter(e=>/^Feed[A-Z]+$/.test(e.k))
+ const status=parts(data.Brief).Coverage
+ if(!status&&!fs.length)return feed()
+ return section('My Feed',note(esc(status||'รายชื่อจากรอบล่าสุด'))+fs.map(e=>row('inspect:'+e.k,esc(e.v.split(' · ')[0]),esc(e.v.split(' · ').slice(1).join(' · ')||e.v))).join(''))+'<details><summary>ตัวกรองส่วนตัว</summary>'+feed()+'</details>'
+}
 function feed(people=false){
  const list=(people?local.follow:filter===1?local.held:filter===2?local.watch:local.held+','+local.watch).split(/[,;\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean)
  const matches=pages.map((name,i)=>[data[name],i]).filter(([s])=>!list.length||list.some(w=>[s.title,s.facts,s.conclusion,s.watch].join(' ').toLowerCase().includes(w)))
@@ -647,7 +653,7 @@ function output(){
 
 function specific(){
  const k=current()
- if(k==='01')return feed()+strip('ai',cur().conclusion)+strip('watch',cur().watch)
+ if(k==='01')return briefFeed()+strip('ai',cur().conclusion)+strip('watch',cur().watch)
  if(k==='42')return memory()+strip('ai',cur().conclusion)+strip('watch',cur().watch)
  if(k==='21')return valuationUI()
  let body=report()
@@ -854,7 +860,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&(tip.open||e.repeat)){e.preventDefault();e.stopImmediatePropagation();if(tip.open&&!e.repeat)tip.close()}},true)
 const root=$('#app')
 
-const labels={Morning:'เช้านี้',Overnight:'ข้ามคืน',Change:'สิ่งที่เปลี่ยน',Weekly:'สัปดาห์นี้',Monthly:'เดือนนี้',Global:'ภาพรวมโลก',Growth:'การเติบโต',Inflation:'เงินเฟ้อ',Liquidity:'สภาพคล่อง',Policy:'นโยบาย',Flow:'กระแสเงิน',Divergence:'สัญญาณสวนทาง',Risk:'ความเสี่ยง',Scenario:'สถานการณ์',Expectations:'ตลาดคาดอะไร',History:'เทียบอดีต',Thesis:'สมมติฐาน',Business:'ธุรกิจ',Bull:'Bull case',Bear:'Bear case',Supply:'ห่วงโซ่อุปทาน',Forecast:'ประมาณการ',Peers:'เทียบคู่แข่ง',Earnings:'ผลประกอบการ',Guidance:'เป้าผู้บริหาร',Call:'ประชุมงบ',Following:'เสียงที่น่าติดตาม',CEO:'ผู้บริหาร',Fed:'ธนาคารกลาง',Views:'มุมมอง',Disagreement:'มุมต่าง',Holdings:'การถือครอง',Event:'เหตุการณ์',Asset:'สินทรัพย์',Impact:'ผลกระทบ',Second:'ผลต่อเนื่อง',Ideas:'โอกาส',Blind:'จุดที่อาจมองข้าม',ai:'AI Conclusion',watch:'Watch next'}
+const labels={Baseline:'แผนตั้งต้น',Coverage:'ขอบเขตข่าว',Plan:'แผนสัปดาห์',Morning:'เช้านี้',Overnight:'ข้ามคืน',Change:'สิ่งที่เปลี่ยน',Weekly:'สัปดาห์นี้',Monthly:'เดือนนี้',Global:'ภาพรวมโลก',Growth:'การเติบโต',Inflation:'เงินเฟ้อ',Liquidity:'สภาพคล่อง',Policy:'นโยบาย',Flow:'กระแสเงิน',Divergence:'สัญญาณสวนทาง',Risk:'ความเสี่ยง',Scenario:'สถานการณ์',Expectations:'ตลาดคาดอะไร',History:'เทียบอดีต',Thesis:'สมมติฐาน',Business:'ธุรกิจ',Bull:'Bull case',Bear:'Bear case',Supply:'ห่วงโซ่อุปทาน',Forecast:'ประมาณการ',Peers:'เทียบคู่แข่ง',Earnings:'ผลประกอบการ',Guidance:'เป้าผู้บริหาร',Call:'ประชุมงบ',Following:'เสียงที่น่าติดตาม',CEO:'ผู้บริหาร',Fed:'ธนาคารกลาง',Views:'มุมมอง',Disagreement:'มุมต่าง',Holdings:'การถือครอง',Event:'เหตุการณ์',Asset:'สินทรัพย์',Impact:'ผลกระทบ',Second:'ผลต่อเนื่อง',Ideas:'โอกาส',Blind:'จุดที่อาจมองข้าม',ai:'AI Conclusion',watch:'Watch next'}
 
 const marks={
  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 6v6l4 2',
@@ -874,11 +880,11 @@ function theme(){
  root.dataset.topic=pages[page]
  $('#brand').innerHTML=icon(page)
 }
-const nameOf=k=>labels[k]||k
+const nameOf=k=>labels[k]||(/^Feed[A-Z]+$/.test(k)?'ข่าวรายตัว':k)
 const part=(k,v)=>({k,v})
 function entries(i){
  const s=data[pages[i]],map=parts(s)
- const list=Object.entries(map).filter(([k,v])=>k!=='Model'&&v).map(([k,v])=>part(k,v))
+ const list=Object.entries(map).filter(([k,v])=>k!=='Model'&&!(k==='Plan'&&map.Baseline)&&v).map(([k,v])=>part(k,v))
  const order=tags.slice(i*3,i*3+3).flat()
  const rank=x=>order.includes(x.k)?order.indexOf(x.k):order.length
  list.sort((a,b)=>rank(a)-rank(b))
