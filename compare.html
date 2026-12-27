@@ -1,0 +1,616 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Research Preview</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; connect-src https://rb-delivery-7hf42.srtp.chatgpt.site; style-src &apos;unsafe-inline&apos;; script-src &apos;unsafe-inline&apos;; frame-src https://srtzp.github.io; base-uri &apos;none&apos;; form-action &apos;none&apos;">
+<style>
+*{box-sizing:border-box}body{--g:#05695d;--ink:#14263f;--sub:#576b81;--line:#e1e9ef;--mint:#e3f5ee;--red:#a64529;margin:0;color:var(--ink);font:14px/1.52 -apple-system,BlinkMacSystemFont,"Thonburi",Arial,sans-serif;background:#e7eff3;font-variant-numeric:tabular-nums}
+#app{background:linear-gradient(145deg,#e3f4f0,#eef3f8 50%);max-width:490px;height:100dvh;margin:auto;position:relative;display:flex;flex-direction:column;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{border:none;padding:0;background:none;min-height:40px;touch-action:manipulation;font-weight:600}button:hover{filter:brightness(.93)}button:active{opacity:.7}svg{display:block;flex-shrink:0}
+header,footer,.line,.row,.tools,.tabs,.opts,.chip,.endline{display:flex;align-items:center;gap:8px}
+header{padding:12px 13px 9px;min-height:62px}h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:-.7px}h2{font-size:20px;line-height:1.42;letter-spacing:-.35px}h3{font-size:16px;letter-spacing:-.2px}p{margin-top:6px;line-height:1.65}
+small,.sub{font-size:12px;color:var(--sub);font-weight:400}em{font-style:normal;color:var(--g);font-weight:600}.red{color:var(--red)}.push{margin-left:auto}
+#brand{display:grid;place-items:center;border-radius:7px;background:linear-gradient(145deg,#193452,#087665);width:25px;height:25px;color:white}
+.chip,.icon{display:inline-flex;justify-content:center;align-items:center;background:#ffffffd9;color:var(--g);border:1px solid #dfebe9;border-radius:24px;font-size:12px;padding:0 12px;min-height:36px;gap:5px}
+.icon{width:38px;height:38px;padding:0}.tabs,.opts{border-radius:12px;padding:3px;background:#dbe9ec;gap:2px}.tabs{margin:0 13px 11px}.tabs button,.opts button{flex:1;color:#526578;font-size:13px;border-radius:10px;min-height:34px}.tabs [aria-pressed=true],.opts [aria-pressed=true]{color:#114e49;background:white;box-shadow:0 1px 3px #11294113}
+main{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 13px 14px;scrollbar-width:none}
+section{background:white;border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:11px;overflow-wrap:anywhere}
+.hero{background:linear-gradient(120deg,#14274c,#096467);color:white;border:0;padding:16px;position:relative}.hero h2{margin-top:9px}.hero small,.hero .sub{color:#cff2ed}.hero p{color:#edf7fa}.hero .row{border-color:#ffffff30}.hero .chip{background:#ffffff18;color:#fff;border-color:#ffffff35}.hero .chip:hover{background:#ffffff26}
+.eyebrow{font-size:11px;letter-spacing:1.1px;font-weight:600;color:#acf1dc}.tools{margin-top:12px;flex-wrap:wrap}.line,.endline{justify-content:space-between}.endline{margin-top:10px}.row{border-top:1px solid var(--line);text-align:left;width:100%;padding:11px 0;min-height:49px;line-height:1.45}.row:last-child{padding-bottom:0}.row:first-child{border:0;padding-top:0}h3+.row,.line+.row,.sub+.row{margin-top:10px}.row>span:first-child{flex:1;min-width:0}.row small{display:block;margin-top:3px}.row>em{font-size:12px}.arrow{color:#6b8194;font-size:20px;font-weight:400}
+.flag{display:inline-block;color:var(--g);background:var(--mint);font-size:11px;font-weight:600;padding:4px 8px;border-radius:8px}.flag.warm{background:#fff0da;color:#92501f}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stats div{display:grid;gap:2px}.stats b{font-size:18px}.stats div+div{padding-left:10px;border-left:1px solid #90aebb50}
+footer{background:white;border-top:1px solid #d9e3eb;gap:0;padding-bottom:env(safe-area-inset-bottom)}footer button{display:grid;justify-items:center;gap:3px;align-content:center;flex:1;min-height:60px;font-size:11px;font-weight:500;color:#526680}footer button[aria-pressed=true]{color:#007362;font-weight:700}
+#modal{position:absolute;inset:0;background:#0a203b55;display:flex;align-items:end;z-index:6}#modal[hidden]{display:none}#sheet{background:#f0f5f7;border-radius:22px 22px 0 0;width:100%;max-height:91%;display:flex;flex-direction:column;animation:up .16s ease-out}
+@keyframes up{from{transform:translateY(30px)}}@media(prefers-reduced-motion:reduce){#sheet{animation:none}}
+#sheet>.line{padding:14px}#inside{padding:0 13px 20px;overflow:auto;overscroll-behavior:contain}
+#toast{position:absolute;bottom:71px;left:50%;transform:translateX(-50%);background:#132e46;color:white;border-radius:16px;font-size:13px;z-index:10;padding:10px 16px;width:max-content;max-width:90%;pointer-events:none}
+input[type=range]{width:100%;accent-color:var(--g);height:28px;margin:0}input:not([type=range]),textarea,select{padding:9px 10px;font-size:16px;border:1px solid #d2e1e1;border-radius:10px;background:#fff;width:100%;min-width:0;margin:6px 0}
+.primary{width:100%;background:#075f56;color:white;border-radius:11px;padding:10px;margin-top:10px}.ghost{color:var(--g);text-align:left;font-size:13px}.tag{font-size:11px;font-weight:600;letter-spacing:.6px;color:#527186}
+details{border-top:1px solid var(--line);margin-top:11px;padding-top:9px}summary{cursor:pointer;font-weight:600;color:var(--g);padding:4px 0}details p{color:#334961}.note{padding:11px 12px;background:#eef6f5;color:#174b48;border-radius:11px;margin:10px 0 0;font-size:13px}
+.bar{display:flex;align-items:center;gap:10px;margin-top:12px}.track{background:#eef3f6;height:7px;border-radius:10px;flex:1}.track i{display:block;background:#14917e;border-radius:8px;height:100%}.bar span{min-width:79px;font-size:13px}.bar b{font-size:13px;min-width:51px;text-align:right}
+.graph{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;text-align:center}.graph button{border:1px solid #bbdcd7;border-radius:12px;background:#eaf7f4;padding:10px 5px;font-size:13px}.graph .wide{grid-column:span 2;justify-self:center;min-width:66%}.graph .branch{color:#4d827b;font-size:20px;line-height:1.4}.graph button[aria-pressed=true]{background:#125b57;color:#fff}.graph button small{font-size:11px;display:block;color:inherit;font-weight:400}
+.chart{width:100%;height:80px;margin-top:10px}.big{font-size:26px;line-height:1.35;font-weight:700}.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.mini button{color:#125949;border-radius:11px;padding:6px 10px;background:#e6f3ef;font-size:13px;text-align:left}.muted{display:block;text-align:center;margin:12px 0;font-size:11px;color:#60768a}label{display:block;margin-top:10px}
+@media(max-width:350px){header{gap:5px}header .chip{padding:0 8px}.tabs button{font-size:12px}section{padding:12px}.stats b{font-size:16px}}
+.why{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;font-size:13px;line-height:1.45;text-align:left;min-height:44px;margin:-6px 0 6px;padding:3px 3px;color:#24465b}.why em{white-space:nowrap;font-size:12px}.meaning{padding:11px 0;border-top:1px solid var(--line);margin-top:8px}.meaning p{margin-top:3px;color:#41566b}.meaning:last-child{padding-bottom:0}
+
+.pathlink{font-size:12px;color:#006b60;min-height:32px}
+.why{margin-top:0}
+.steps{margin-bottom:5px}.trail{display:flex;gap:4px}
+.trail span{font-size:11px;text-align:center;flex:1;color:#536579;padding:5px 0;border-bottom:3px solid #c7d7dd}
+.trail .active{color:#0a594f;font-weight:700;border-color:#096b5b}.trail .done{color:#087466;border-color:#86cbbb}
+#summary{padding:13px 14px;border:1px solid #bcded8;border-radius:16px;background:linear-gradient(125deg,#f8fffd,#e7f6f2);margin-bottom:12px;overflow-wrap:anywhere}
+#summary b{color:#056457;font-size:13px}
+#summary h3{margin-top:6px;line-height:1.4}
+#summary p{font-size:13px;line-height:1.52;color:#334a5b}
+#summary p+p{border-top:1px solid #cfe3df;padding-top:7px}
+#out #summary{margin:8px 0;padding:10px 11px}
+.move{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.advance{background:#086458;color:white;border-radius:10px;font-size:13px;flex:1}
+.inbox{display:block;color:#08594d;background:#e3fcf4;text-decoration:none;text-align:center;padding:12px;margin:14px 0;font-weight:650;border-radius:12px}.preview{font-size:12px;text-align:center;letter-spacing:.4px;color:#526680;padding:8px 0 14px}body{background:#eaf1f3;font-size:15px}#app{background:linear-gradient(155deg,#d4f0e7,#f3f6f9 35%);max-width:600px;padding-top:env(safe-area-inset-top)}
+#switch{display:block;margin:0 auto;color:#496256;font-size:12px;font-weight:500;touch-action:none;min-height:42px;width:202px}#switch i{display:block;background:#429582;border-radius:8px;width:42px;height:4px;margin:5px auto 4px}#switch b{color:#005d49}
+header{padding-top:0;min-height:50px}.hero,#brand{background:linear-gradient(145deg,#158976 0%,#076554 48%,#073639 100%)}.hero{box-shadow:0 6px 14px #04433614;padding:18px}.hero p{white-space:pre-line}.hero .eyebrow{color:#ceffed}.hero h2{font-size:21px}.hero small{font-size:12px}
+section{box-shadow:0 2px 6px #21375505}#summary p,.note,small,.why,.row small{font-size:14px}#summary{overflow-wrap:anywhere}footer button{font-size:12px;min-width:0}footer button[aria-pressed=true]{background:linear-gradient(#dcf5ee,white);border-top:2px solid #07836a}
+#sheet{padding-bottom:env(safe-area-inset-bottom)}.source{display:block;color:#05695d;padding:9px 0;overflow-wrap:anywhere}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.fields label{font-size:13px}p{white-space:pre-line}.graph button{overflow-wrap:anywhere}.graph .active{background:#086458;color:white}#summary h3{font-size:15px}.steps{margin-bottom:8px}.tabs button{min-height:38px}.chip{font-size:13px}#app>header,#switch,.tabs,footer{flex-shrink:0}
+@media(max-width:370px){header{gap:4px}header .chip{padding:0 6px;font-size:12px}h1{font-size:18px}#brand{display:none}}
+#app{padding-top:0}
+body{margin:0;overflow:hidden;background:#edf4f2;padding-top:env(safe-area-inset-top)}
+body.trading{background:#f4f6fa}
+#app,#desk{height:calc(100dvh - env(safe-area-inset-top) - 30px)}
+#app[hidden],#desk[hidden],#chooser[hidden],#curtain[hidden]{display:none}
+#desk{padding-bottom:env(safe-area-inset-bottom);width:100%}
+#desk iframe{border:0;display:block;width:100%;height:100%;background:white}
+#switch{display:grid;place-items:center;width:144px;height:30px;min-height:30px;position:relative;z-index:22;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#switch:before{content:"";position:absolute;inset:-7px 0}
+#switch i{margin:0;width:44px;height:5px;background:#438d80;pointer-events:none}
+.trading #switch i{background:#7788a5}
+#curtain{position:fixed;inset:0;background:#0e1c383d;z-index:20}
+#chooser{position:fixed;z-index:21;top:calc(env(safe-area-inset-top) + 30px);width:min(94%,420px);left:50%;transform:translateX(-50%);padding:9px 10px 0;border-radius:19px;background:#f5f9fc;box-shadow:0 12px 30px #10203825;animation:drop .16s ease-out}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-14px)}}
+.pair{background:#e4ebf1;padding:4px;display:flex;border-radius:14px;gap:4px}
+.pair button{flex:1;height:44px;border-radius:11px;color:#384969}
+#toTrading[aria-pressed=true]{background:linear-gradient(145deg,#415984,#132340);color:white}
+#toResearch[aria-pressed=true]{background:linear-gradient(145deg,#158976,#064d41);color:white}
+#chooser a{display:block;text-align:center;padding:11px;color:#405975;font-size:13px;text-decoration:none}
+#switch:focus{outline:none}#switch:focus-visible i{outline:2px solid #146c73;outline-offset:3px}
+button.term{display:inline;color:inherit;font:inherit;letter-spacing:inherit;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:4px;min-height:0;padding:0;margin:0;vertical-align:baseline;border-radius:0;background:transparent;cursor:help}
+button.term:active{background:#83cfc25c}
+#gloss{border:0;padding:17px 20px 22px;border-radius:22px;width:min(88vw,370px);color:#14263f;box-shadow:0 15px 50px #0c273633}
+#gloss::backdrop{background:#10283d55}
+#gloss strong{font-size:20px;color:#086458}#gloss h3{margin:8px 0}#gloss p{color:#395467;font-size:16px}
+/* The outer page owns the phone insets. Keep the handle below the island. */
+body{--os-top:env(safe-area-inset-top,0px);--os-rail:16px;padding-top:var(--os-top)}
+@media (max-width:759px) and (orientation:portrait){
+ body{--os-top:max(0px,calc(env(safe-area-inset-top,0px) - 8px))}
+}
+#switch{height:var(--os-rail);min-height:var(--os-rail)}
+#switch i{width:42px;height:4px}
+#switch:before{inset:-14px 0}
+#chooser{top:calc(var(--os-top) + var(--os-rail) + 10px)}
+#app,#desk{height:calc(100dvh - var(--os-top) - var(--os-rail))}
+body{padding:0;background:#dce7ea}
+#app{height:100dvh;padding-top:env(safe-area-inset-top);background:#f1f6f7;font-size:16px}
+#lab{background:#132d38;padding:7px 12px;display:flex;align-items:center;justify-content:space-between;color:#fff;gap:5px}
+#lab small{font-size:10px;letter-spacing:1.6px;color:#b1d5d1;font-weight:700}
+#lab button{font-size:14px;color:#d9eeeb;min-width:40px;padding:0 10px;border-radius:9px;min-height:36px}
+#lab [aria-pressed=true]{background:#b1f5d8;color:#103831}
+#lab div{display:flex;gap:2px}
+header{padding:7px 14px 5px}header .chip{font-size:13px}
+main{padding:0 15px 32px;scroll-padding-top:6px}
+.tabs{background:#e2ebed;margin:0 14px 6px}
+.time{display:flex;justify-content:space-between;align-items:center;color:#55717a;font-size:12px;margin:6px 1px 11px}
+.time button{min-height:28px;color:var(--g);font-size:12px}
+.label{font-size:11px;font-weight:750;letter-spacing:1.45px;text-transform:uppercase;margin:19px 2px 8px;color:#486470}
+.lead{padding:19px;position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:linear-gradient(125deg,#07534e,#087462);color:white;border:0}
+.lead:before{content:'';position:absolute;inset:-170px -195px auto auto;width:300px;height:300px;border-radius:50%;border:35px solid #fff1;box-shadow:0 0 0 33px #fff1;z-index:-1}
+.lead .label{color:#b8f9dd;margin:0 0 10px}.lead h2{font-size:22px;line-height:1.38;letter-spacing:-.45px}.lead button.more{color:#dafff0;border-top:1px solid #ffffff36;margin-top:14px;width:100%;display:flex;justify-content:space-between;align-items:center;font-size:14px;min-height:36px;padding-top:8px}
+.stack{padding:1px 14px}.stack button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) 12px;text-align:left;gap:11px;align-items:center;padding:13px 0}
+.stack button+button{border-top:1px solid #e4ecef}.stack strong,.tile strong{display:block;font-size:14px;color:#00685a}.stack em{font-size:20px;color:#799795}
+.snip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.5;font-size:15px;font-weight:450;margin-top:4px}
+.num{font-size:12px;background:#e6f4f0;color:#046653;padding:5px 7px;border-radius:9px;align-self:start}
+.grid{display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{background:white;padding:13px 12px;overflow-wrap:anywhere;border-radius:15px;border:1px solid #dae6e9;text-align:left;display:flex;flex-direction:column;align-items:stretch}
+.tile .snip{-webkit-line-clamp:3;font-size:14px}.tile strong{display:flex;justify-content:space-between;gap:3px}.tile strong:after{content:'›';color:#71918d}.tile:last-child:nth-child(odd){grid-column:span 2}
+.tile .metric{font-size:21px;color:#133949;font-weight:720;margin:5px 0 0;line-height:1.35}
+#summary{margin:16px 0;padding:16px;background:#e0f3eb;border:none;border-left:3px solid #078165;border-radius:5px 15px 15px 5px}
+#summary p{font-size:16px;line-height:1.68}.tools{margin:14px 0}
+#app[data-mode=B] .lead{background:linear-gradient(120deg,#102d45,#126064)}
+#app[data-mode=B] .lead h2{font-size:19px}
+#app[data-mode=C],#app[data-mode=C] footer{background:#fcfbf8}
+.reader{background:none;border:0;box-shadow:none;padding:2px 4px}
+.reader h2{font-family:Georgia,'Thonburi',serif;line-height:1.45;font-size:25px;letter-spacing:-.55px;margin:8px 0 20px}
+.reader h3{font-size:18px;color:#14594f;display:flex;gap:12px;align-items:center;margin-top:22px}
+.reader h3 span{font:italic 21px Georgia;color:#608780}
+.reader p{font-size:17px;line-height:1.85;margin:9px 0 20px}.reader article{border-top:1px solid #cfdbda}
+.reader .label{margin-top:4px}
+.mix{display:flex;align-items:center;gap:10px;background:#def1e9;color:#114a40;padding:14px;margin:9px 0;border-radius:14px;text-align:left;width:100%}
+.mix span{flex:1}.mix .snip{font-size:15px}
+#app[data-mode=H] .lead{background:linear-gradient(133deg,#0a635b,#103c40)}
+#app[data-mode=H] .lead h2{font-size:20px}
+#app[data-mode=H] .tile .snip{-webkit-line-clamp:2}
+#app[data-mode=H] .tile{box-shadow:0 3px 7px #0b2e3610}
+#inside p{font-size:17px;line-height:1.8}
+#app footer button{min-width:0}
+@media(max-width:360px){#lab small{letter-spacing:0}#lab button{padding:0 7px;min-width:35px}header .chip{padding:0 7px}}
+</style>
+<div id="app"><div id="lab"></div>
+<header><span id="brand"></span><h1></h1><button class="chip push" data-a="catalog" aria-label="Research ฟังก์ชันทั้งหมด">เมนู ⌄</button><button class="icon" data-a="saved" aria-label="รายการที่เก็บ"></button><button class="chip" data-a="ask">✧ AI</button></header>
+<nav class="tabs"></nav><main></main><footer></footer>
+<div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"><div class="line"><h3 id="heading"></h3><button class="icon" data-a="close" aria-label="ปิด">✕</button></div><div id="inside"></div></div></div>
+<div id="toast" role="status" hidden></div></div>
+<script>
+const to64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)}
+const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const aad=new TextEncoder().encode('Research-Base/v1')
+async function importKey(raw,usage){
+ const b=from64(raw)
+ if(b.length!==32)throw Error('invalid key')
+ return crypto.subtle.importKey('raw',b,{name:'AES-GCM'},false,[usage])
+}
+async function seal(data,raw){
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const key=await importKey(raw,'encrypt')
+ const box=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,new TextEncoder().encode(JSON.stringify(data)))
+ return {version:1,iv:to64(iv),box:to64(new Uint8Array(box))}
+}
+async function openReport(packet,key){
+ if(packet.version!==1||packet.box.length>2000000)throw Error('invalid packet')
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(packet.iv),additionalData:aad},key,from64(packet.box))
+ const x=JSON.parse(new TextDecoder().decode(plain))
+ for(const k of ['Brief','Macro','Stocks','People','Links']){
+  if(!['title','facts','watch','conclusion','source'].every(f=>typeof x[k]?.[f]==='string'&&x[k][f].trim()))throw Error('invalid section')
+  if(!x[k].source.trim().split(/\s+/).every(url=>new URL(url).protocol==='https:'))throw Error('invalid source')
+ }
+ if(!Number.isFinite(Date.parse(x.saved))||!/^\d{4}-\d\d-\d\d$/.test(x.date))throw Error('invalid report')
+ return x
+}
+const endpoint='https://rb-delivery-7hf42.srtp.chatgpt.site/v1/report'
+const controls='<div style="display:grid;gap:12px"><a class="source" target="_blank" rel="noreferrer" href="https://research-base-am-7hf42.srtp.chatgpt.site/pair">1. รับรหัสจาก Research Base ส่วนตัว ↗</a><label>2. วางรหัสจับคู่ส่วนตัว<input autocomplete="off" id="secret" type="password" spellcheck="false" placeholder="ใช้ครั้งแรกบนอุปกรณ์นี้"></label><button class="primary" data-a="pair">เปิดรายงานเพื่อเปรียบเทียบ</button><small>อ่านรายงานจริงเฉพาะรอบนี้ ไม่บันทึกรหัสหรือแก้ข้อมูลในแอปหลัก</small></div>'
+async function device(){
+ return new Promise((resolve,reject)=>{
+ const q=indexedDB.open('ResearchBaseDeviceV1',1)
+ q.onupgradeneeded=()=>q.transaction.abort()
+ q.onerror=()=>resolve(null)
+ q.onsuccess=()=>{
+ const db=q.result,tx=db.transaction('keys','readonly'),r=tx.objectStore('keys').get('report')
+ r.onsuccess=()=>resolve(r.result)
+ tx.oncomplete=()=>db.close()
+ tx.onabort=()=>resolve(null)
+ }
+ })
+}
+let needsPair=false
+async function fetchPrivate(candidate){
+ const key=candidate||await device('get')
+ if(!key){needsPair=true;throw Error('pair')}
+ const res=await fetch(endpoint,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})
+ if(!res.ok)throw Error('network')
+ const report=await openReport(await res.json(),key)
+ if(data&&report.saved<data.saved)throw Error('old')
+ needsPair=false
+ return {...report,scope:'research-ios-v1'}
+}
+async function pairNow(){
+ const input=$('#secret')
+ try{
+ const raw=input.value.trim();input.value=''
+ const key=await importKey(raw,'decrypt')
+ await sync(key)
+ }catch{toast('ตรวจรหัสหรือการเชื่อมต่อแล้วลองอีกครั้ง')}
+}
+
+
+const purposes=[
+['Brief','คัดเรื่องที่ควรใช้เวลาติดตามวันนี้'],
+['Macro','ดูว่าเศรษฐกิจเปลี่ยนสมมติฐานลงทุนข้อไหน'],
+['Stocks','ตรวจธุรกิจ กำไร และราคาที่เรายอมรับได้'],
+['People','เทียบเหตุผลของคนอื่นกับมุมมองของเรา'],
+['Links','ตามผลกระทบและทบทวนสิ่งที่เคยคาดไว้']]
+const hints=[
+['จัดลำดับเรื่องที่ควรอ่านก่อนเริ่มวัน','ดูสินทรัพย์ที่ขยับแรง แล้วหาว่าอะไรขยับสวนกัน','แยกข้อมูลใหม่ที่เปลี่ยน Thesis ออกจากข่าวเดิม','ฟังสรุปเมื่อไม่สะดวกอ่าน แล้วเปิดหลักฐานของเรื่องสำคัญ'],
+['จำกัดข่าวให้เหลือหุ้นที่ถือหรือเฝ้าดู','ระบุว่าข่าวกระทบรายได้ ต้นทุน หรือความเสี่ยงของตัวไหน','ตัดข่าวซ้ำจากต้นทางเดียวกัน ไม่ให้นับเป็นหลายหลักฐาน'],
+['เทียบสิ่งที่คาดต้นสัปดาห์กับสิ่งที่เกิดขึ้นจริง','ดูว่าตลาดเปลี่ยนจากถามเรื่องการเติบโตไปถามเรื่องกำไรหรือยัง'],
+['เทียบแรงขับเศรษฐกิจของแต่ละประเทศ','ดู GDP กับ CPI คู่กันเพื่อแยกการโตออกจากแรงกดดันราคา','ใช้ M2 เป็นตัวชี้ปริมาณเงินเบื้องต้น ไม่ใช่เงินที่ไหลเข้าหุ้น','ดูว่าธนาคารกลางแต่ละแห่งรอข้อมูลอะไรอยู่'],
+['เช็กเงินสร้างหน่วย ETF หักไถ่ถอน แยกจากราคาที่เปลี่ยน','หาเหตุที่หุ้น ยีลด์ หรือสินทรัพย์อื่นส่งสัญญาณต่างกัน','ตามความขัดแย้งไปถึงค่าขนส่ง ต้นทุน และวันส่งมอบ'],
+['เปลี่ยนตัวเลขเศรษฐกิจทีละกรณีเพื่อทดสอบผล','เทียบกับที่ตลาดคาด ไม่ใช่แค่งวดก่อน','ดูว่าเหตุการณ์เก่าใช้เทียบได้แค่ไหนเมื่อเงื่อนไขต่างกัน'],
+['ปรับน้ำหนักการโต คุณภาพกำไร และมูลค่าให้ตรงกับวิธีดูหุ้นของคุณ','หาเหตุการณ์ที่หักล้างเหตุผลลงทุนเดิม','อ่านเหตุผลที่ดีที่สุดของทั้งสองฝั่งก่อนสรุป','ไล่จากลูกค้าถึงผู้ผลิตเพื่อหาว่าคำสั่งซื้ออาจติดตรงไหน'],
+['ลองเปลี่ยนกำไรหรือเงินสดต่อหุ้นเพื่อวัดความไวของมูลค่า','เลือก DCF เพื่อหามูลค่า หรือ Reverse DCF เพื่อหาอัตราโตที่ราคาต้องการ','วัดช่องว่างระหว่างสิ่งที่เราคาดกับสิ่งที่ราคาต้องการ','เทียบตัวคูณของธุรกิจที่เกี่ยวข้อง แล้วตรวจความต่างด้านกำไร'],
+['ตรวจว่ารายได้และกำไรเป็นไปตามคาดหรือไม่','เทียบเป้าที่เคยให้ไว้กับผลจริงหลายงวดก่อนสรุป','หาประเด็นที่ผู้บริหารตอบชัดและสิ่งที่ยังเลี่ยงตอบ'],
+['เลือกกรอบคิดของนักลงทุนที่อยากศึกษา','จดเหตุผลสำคัญและเงื่อนไขที่ทำให้มุมมองเปลี่ยน','แยกคำสัญญาจากยอดสั่งซื้อที่ยืนยันแล้ว','ติดตามว่าน้ำหนักระหว่างเงินเฟ้อกับการจ้างงานเปลี่ยนไหม'],
+['เทียบความเห็นเดิมกับล่าสุดเพื่อหาหลักฐานใหม่','หาจุดที่สองฝ่ายตีความต่างกัน แล้วเลือกข้อมูลมาตัดสิน'],
+['ดูจำนวนหุ้นที่เปลี่ยนระหว่างงวด ระวังความล่าช้าของรายงาน'],
+['เลือกจุดบนแผนที่เพื่อดูว่าข้อมูลไหนยังขาด','ไล่เหตุการณ์ไปยังบริษัทที่รับผลโดยตรง','มองต่ออีกทอด เช่น ต้องใช้ GPU เพิ่มแล้วต้องเพิ่มเครือข่ายไหม'],
+['ค้นหาธุรกิจที่ได้รับผลต่อเนื่องก่อนเก็บเป็นไอเดีย','ตรวจความเสี่ยงร่วมที่ซ่อนอยู่ในหลายบริษัท'],
+['เก็บเหตุผลและสมมติฐานไว้เทียบกับข้อมูลใหม่','เทียบแต่ละเวอร์ชันว่าหลักฐานอะไรทำให้เปลี่ยนใจ','กำหนดผลที่คาด เกณฑ์ตัดสิน และวันตรวจ','นับเฉพาะคำคาดการณ์ที่รู้ผล แล้วหาสาเหตุที่พลาด']]
+function catalog(){sheet('Research · '+count+' ฟังก์ชัน',sub('เลือกหัวข้อแล้วกด Guide · ข้อมูลขึ้นกับหลักฐานในแต่ละวัน')+features.map((groups,i)=>section(pages[i],p(purposes[i][1])+groups.map((g,j)=>row('go:'+i+j,nav[i][j]+'　›　'+(i===2&&j===1?valuation[model][0]:lessons[i*3+j][0]),g.map(n=>n.replace('*','')+' · '+(n.endsWith('*')?'4':'5')+'★').join('<br>'))).join(''))).join(''))}
+const pathsToTake=[
+ ['Morning Routine',['00','01','40','20'],['อ่านข่าวหลัก','คัดข่าวที่ติดตาม','ตามผลกระทบ','ทบทวน Thesis']],
+ ['Stock Research',['20','22','21','42'],['ตั้งสมมติฐาน','ตรวจงบ','ประเมินราคา','ทบทวนผล']],
+ ['Rate Stress Test',['12','21','42'],['เลือกกรณี','ทดสอบมูลค่า','ทบทวนผล']],
+ ['Weekly Review',['02','42'],['ทบทวนตลาด','ตรวจสิ่งที่คาดไว้']]]
+let route=-1,indexInRoute=0
+function routeMenu(){
+ sheet('Workflows',section('Guided',pathsToTake.map(([name,codes,names],i)=>row('start:'+i,name,names.join(' → '),codes.length+' ขั้น')).join(''))+
+ section('Explore',p('ใช้แท็บด้านล่างได้ทันที ไม่ต้องทำขั้นตอนอื่นก่อน')+row('solo:21','Model','ทดลอง P/E, DCF หรือ Reverse DCF')+row('solo:11','Fund Flow','เทียบเงินเข้าออกกับราคา')+row('solo:30','People','ดูกรอบคิดนักลงทุน')+row('solo:40','Links','ตามผลกระทบของเหตุการณ์')+(route>=0?b('end','ออก'):''))
+ )
+}
+function startPath(i){
+ close();route=i;indexInRoute=0
+ if(i===0||i===2)stock=0
+ if(!i){filter=0;node=0}
+ const key=pathsToTake[i][1][0];page=+key[0];tabs[page]=+key[1];render()
+}
+function moveStep(delta){
+ const [,codes]=pathsToTake[route],dest=codes[indexInRoute+delta]
+ if(!dest){route=-1;render();toast('Workflow complete · เปิดใช้แต่ละหน้าได้อิสระ');return}
+ if(delta>0&&dest==='21'&&current()==='12'){indexInRoute++;return action('apply')}
+ if(delta>0&&dest==='42'&&current()==='21'){indexInRoute++;return action('snapshot')}
+ indexInRoute+=delta;page=+dest[0];tabs[page]=+dest[1];render()
+}
+function pathway(){
+ if(route<0)return line('<small>Explore</small>',b('routes','Workflows ⌄','pathlink'))
+ const [name,codes,labels]=pathsToTake[route],n=indexInRoute
+ return '<div class="steps">'+line(b('routes',name+' · '+(n+1)+'/'+codes.length+' ⌄','pathlink'),b('end','Exit','pathlink'))+'<div class="trail">'+labels.map((t,i)=>'<span class="'+(i===n?'active':i<n?'done':'')+'">'+(i<n?'✓ ':'')+t+'</span>').join('')+'</div></div>'
+}
+function nextStep(){
+ if(route<0)return ''
+ const [,codes,labels]=pathsToTake[route],n=indexInRoute
+ const next=n===codes.length-1?'Finish':current()==='21'?'Save → Memory':current()==='12'?'ใช้กรณีนี้ → Model':'ถัดไป · '+labels[n+1]+' →'
+ return '<div class="move">'+(n?b('prev','‹ Back','pathlink'):'')+b('next',next,'advance')+'</div>'
+}
+const $=q=>document.querySelector(q),main=$('main'),inside=$('#inside'),modal=$('#modal')
+const pages=['Brief','Macro','Stocks','People','Links']
+const nav=[['Morning','My Feed','Weekly'],['Global','Flow','Scenario'],['Thesis','Model','Earnings'],['Following','Views','Holdings'],['Map','Ideas','Memory']]
+const paths=['M4 3h16v18H4z M8 8h8M8 12h8M8 16h5','M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M2 12h20M12 2q-9 10 0 20q9-10 0-20','M3 21V3M3 21h18M7 15l5-6 4 3 5-8','M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 7 0 0 1 16 0','M10 14l4-4M9 7l2-2a5 5 0 0 1 7 7l-2 2M15 17l-2 2a5 5 0 0 1-7-7l2-2','M4 5h5l3 2 3-2h5v14h-5l-3 2-3-2H4zM12 7v14','M6 3h12v18l-6-4-6 4z']
+const icon=i=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
+$('#brand').innerHTML=icon(5);$('[data-a=saved]').innerHTML=icon(6)
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const b=(id,t,c='ghost',on)=>'<button class="'+c+'" data-a="'+id+'"'+(on===undefined?'':' aria-pressed="'+on+'"')+'>'+t+'</button>'
+const section=(t,body)=>'<section>'+(t?'<h3>'+t+'</h3>':'')+body+'</section>'
+const note=t=>'<div class="note">'+t+'</div>',p=t=>'<p>'+t+'</p>',sub=t=>'<small>'+t+'</small>'
+const line=(a,c)=>'<div class="line">'+a+c+'</div>',flag=(s,w=false)=>'<span class="flag '+(w?'warm':'')+'">'+s+'</span>'
+const tools=(...a)=>'<div class="tools">'+a.join('')+'</div>',chip=(a,t)=>b(a,t,'chip')
+const row=(id,t,s='',right='')=>b(id,'<span>'+t+(s?sub(s):'')+'</span>'+(right?'<em>'+right+'</em>':'')+'<span class="arrow">›</span>','row')
+const detail=(t,s)=>'<details><summary>'+t+'</summary>'+p(s)+'</details>'
+const stats=a=>'<div class="stats">'+a.map(([k,v])=>'<div>'+sub(k)+'<b>'+v+'</b></div>').join('')+'</div>'
+const opts=(name,arr,i)=>'<div class="opts">'+arr.map((v,j)=>b(name+':'+j,v,'',j===i)).join('')+'</div>'
+let page=0,tabs=[0,0,0,0,0],filter=0,region=0,scenario=1,stock=0,model=0,person=0,node=0,period=0,compact=true,log=[],saved=new Map(),timer,previous,utterance
+const current=()=>page+''+tabs[page]
+const titles=['Morning Brief','ข่าวของฉัน','Weekly Review','Global Macro','Fund Flow','Macro Scenarios','Equity Thesis','Valuation Model','Earnings Review','Investor Watch','Investor Debate','Disclosures','Connections','Opportunities','Research Memory']
+function toast(s){const t=$('#toast');t.hidden=false;t.textContent=s;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2100)}
+function background(value){document.querySelectorAll("header,nav,main,footer").forEach(el=>el.inert=value)}
+function sheet(title,html){if(modal.hidden)previous=document.activeElement;background(true);$('#heading').textContent=title;inside.innerHTML=html;annotate(inside);modal.hidden=false;inside.scrollTop=0;$('#sheet button').focus({preventScroll:true})}
+function close(){inside.innerHTML='';background(false);modal.hidden=true;if(previous?.isConnected)previous.focus({preventScroll:true})}
+const features=[
+[['Morning Brief','Overnight Market Recap','What Changed Since Yesterday','Audio Briefing*'],['Personalized News','Portfolio Impact Analysis','News Noise Filtering'],['Weekly Deep Review','Market Narrative Tracking']],
+[['Global Economic Analysis','Growth & Inflation Model','Global Liquidity','Central Bank Intelligence'],['Actual Fund Flow','Cross-Asset Divergence','Geopolitical Risk'],['Macro Scenario Analysis','Market Expectations','Historical Analogy*']],
+[['Custom Stock Research Model','Thesis Monitoring','Bull vs Bear Debate','Supply Chain Mapping'],['Financial Forecast','DCF / Reverse DCF','Expectation Gap','Competitor Comparison*'],['Earnings Analysis','Management Credibility','Earnings Call Analysis*']],
+[['Legendary Investor Tracking*','Investor Thesis Tracking','CEO & Management Interviews*','Fed & Central Bank Speakers'],['Who Changed Their Mind?','Investor Disagreement*'],['Portfolio Disclosure Tracking*']],
+[['Knowledge Graph','Event → Asset Mapping','Second-order Effects'],['Opportunity Discovery','Blind Spot Detection'],['Research Memory','Thesis Version History','Prediction Tracking','Research Accuracy Review']]]
+const count=features.flat(2).length
+const slider=(k,t,min,max,step,v,unit='')=>'<label>'+line(t,'<b id="v'+k+'">'+v+unit+'</b>')+'<input type="range" aria-label="'+t+'" data-k="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></label>'
+function dcf(c,g){let v=0,a=(1+g/100)/(1+c.r/100);for(let k=1;k<=5;k++)v+=c.fcf*a**k;return v+c.fcf*a**5*(100+c.t)/(c.r-c.t)}
+
+const questions=['เมื่อคืนมีอะไรเปลี่ยนไป?','ข่าวไหนกระทบหุ้นที่ติดตาม?','เรื่องไหนต้องตามในสัปดาห์นี้?','เศรษฐกิจกำลังเปลี่ยนไปทางไหน?','มีเงินไหลจริงหรือแค่ราคาขยับ?','ถ้าอัตราคิดลดเปลี่ยน มูลค่าจะเป็นยังไง?','อะไรยืนยันหรือหักล้าง Thesis?','ตลาดตั้งความหวังไว้สูงแค่ไหน?','กำไรเปลี่ยนเพราะอะไร?','ใครให้สัญญาณที่มีผลต่อตลาด?','ใครเปลี่ยนมุมมอง เพราะอะไร?','มีการเปิดเผยพอร์ตงวดใหม่ไหม?','เหตุการณ์นี้ส่งต่อไปยังสินทรัพย์ไหน?','ยังมีผลกระทบอะไรที่มองข้าม?','สิ่งที่เคยคาดไว้ตรงกับผลจริงไหม?']
+const lessons=questions.map(q=>[q]),valuation=[['กำไรที่คาดไว้รองรับราคาไหม?'],['กระแสเงินสดรองรับราคาไหม?'],['ต้องโตปีละเท่าไรจึงคุ้มราคา?']]
+const tags=['Morning Overnight Change','', 'Weekly Monthly','Global Growth Inflation Liquidity Policy','Flow Divergence Risk','Scenario Expectations History','Thesis Business Bull Bear Supply','Forecast Peers','Earnings Guidance Call','Following CEO Fed','Views Disagreement','Holdings','Event Asset Impact Second','Ideas Blind',''].map(x=>x.split(' ').filter(Boolean))
+let data,local={},cacheKey,issue='',loading=false,inputs={},rating=[null,null,null],weights=[40,35,25]
+const idx=()=>page*3+tabs[page],cur=()=>data[pages[page]],parts=s=>Object.fromEntries([...s.facts.matchAll(/^\s*\[([a-zA-Z]+)\]\s*([^\n]*)/gm)].map(x=>[x[1],x[2].trim()])),plain=s=>s.facts.replace(/^\[Model\].*$/gmi,'').replace(/^\[([A-Za-z]+)\]\s*/gm,'$1 · ').trim()
+const getData=()=>parts(cur()),sources=s=>s.source.trim().split(/\s+/).map((url,i)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(i+1)+'. '+esc(new URL(url).hostname)+' ↗</a>').join('')
+const persist=()=>true
+function setDefaults(){
+ const [sym,currency,price,eps,fcf,asof]=(parts(data.Stocks).Model||'').split('|').map(x=>x.trim())
+ const value=x=>Number.isFinite(+x)&&+x>0?+x:''
+ inputs={sym:sym&&sym!=='NA'?sym:'',currency:currency==='THB'?'THB':'USD',price:asof&&/^\d{4}-\d\d-\d\d$/.test(asof)?value(price):'',eps:value(eps),fcf:value(fcf),asof:asof||'',pe:20,g:8,r:10,t:2}
+}
+async function sync(candidate){
+ if(loading)return
+ loading=true
+ try{
+ const d=await fetchPrivate(candidate)
+ if(!d||d.fallback||!d.saved)throw Error()
+ if(data?.saved===d.saved&&current()==='21'){toast('ตรวจแล้ว · รายงานล่าสุด');return}
+ if(data?.saved!==d.saved){
+ if(data&&(!modal.hidden||current()==='21')){issue='มีฉบับใหม่ · ออกจาก Model แล้วกด Sync';$('#state').textContent=issue;return}
+ data=d;cacheKey='rb-v2:'+d.scope
+ local={}
+ local.notes??=[];local.saves??=[];local.watch??='';local.held??='';local.follow??='';local.history??=[];if(!local.history.some(h=>h.date===d.date)){local.history.unshift({date:d.date,pages:pages.map(k=>({title:d[k].title,conclusion:d[k].conclusion}))});local.history=local.history.slice(0,30);persist()}
+ setDefaults()
+ }
+ issue=''
+ }catch{if(candidate)needsPair=true;issue=candidate?'ตรวจรหัสและการเชื่อมต่อแล้วลองอีกครั้ง':'โหลดไม่สำเร็จ · '+(data?'แสดงข้อมูลเดิม':'ตรวจการเข้าสู่ระบบหรือรอรายงาน')}
+ finally{loading=false}
+ render(false)
+}
+function guide(){
+ const i=idx()
+ sheet(titles[i],section(questions[i],p(purposes[page][1]))+section('วิธีใช้',features[page][tabs[page]].map((n,k)=>'<div class="meaning"><b>'+n.replace('*','')+'</b>'+p(hints[i][k])+'</div>').join(''))+b('routes','เลือก Workflow','primary'))
+}
+function previousNote(){
+ const old=data.previous?.[pages[page]]
+ return old?section('ก่อนหน้า · '+data.previous.date,detail(esc(old.title),esc(old.conclusion))):note('รอรายงานอีกวันเพื่อเทียบการเปลี่ยนแปลง')
+}
+function hero(label,title,body){return '<section class="hero">'+line('<span class="eyebrow">'+esc(label.toUpperCase())+'</span>',sub(data.date))+'<h2>'+esc(title)+'</h2>'+p(esc(body))+tools(chip('save','＋ เก็บ'),chip('listen','ฟัง / หยุด'))+'</section>'}
+function conclusion(){return '<div id="summary"><b>✧ AI Conclusion · '+pages[page]+'</b>'+p(esc(cur().conclusion))+p('<em>Watch next　</em>'+esc(cur().watch))+'</div>'}
+const field=(k,label,v='',type='text')=>'<label>'+label+'<input type="'+type+'" id="'+k+'" value="'+esc(v)+'"></label>'
+function feed(people=false){
+ const list=(people?local.follow:filter===1?local.held:filter===2?local.watch:local.held+','+local.watch).split(/[,;\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean)
+ const matches=pages.map((name,i)=>[data[name],i]).filter(([s])=>!list.length||list.some(w=>[s.title,s.facts,s.conclusion,s.watch].join(' ').toLowerCase().includes(w)))
+ return section(people?'People alerts':'My Feed',sub('ตั้งคำค้นคั่นด้วย , · ใช้เฉพาะรอบทดลอง')+(people?field('follow','บุคคลหรือองค์กร',local.follow):field('held','ถืออยู่',local.held)+field('watchlist','Watchlist',local.watch))+b(people?'follow':'watch','บันทึกตัวกรอง','primary')+(people?'':'<br>'+opts('filter',['ทั้งหมด','ถืออยู่','Watch'],filter)))+section('ผลจากรายงานวันนี้',(!list.length&&filter&&!people?'ยังไม่ได้ใส่คำค้น':matches.map(([s,i])=>row('read:'+i,esc(s.title),esc(s.conclusion),pages[i])).join('')||'ไม่พบคำที่ติดตามในรายงานนี้'))
+}
+function memory(){
+ const results=local.notes.filter(n=>n.status)
+ return section('Research Memory',stats([['บันทึก',local.notes.length],['ตรวจแล้ว',results.length],['ตรงคาด',results.length?Math.round(100*results.filter(n=>n.status===1).length/results.length)+'%':'—']])+tools(chip('new','＋ Thesis'),chip('predict','＋ Prediction'),chip('saved','Saved'))+sub('ประวัติและผลตรวจเก็บเฉพาะรอบทดลอง'))+local.notes.map((n,i)=>section(esc(n.title),sub(esc(n.date)+' · '+esc(n.kind))+p(esc(n.body))+(n.due?p('ตรวจวันที่ '+esc(n.due))+flag(['รอตรวจ','ตรงคาด','ผิดคาด'][n.status])+tools(chip('hit:'+i,'ตรงคาด'),chip('miss:'+i,'ผิดคาด')):'')+chip('revise:'+i,'สร้างเวอร์ชันใหม่'))).join('')
+}
+function addNote(n){local.notes.unshift({date:new Date().toLocaleDateString('en-GB'),status:0,...n});persist();go('42')}
+function go(code){close();page=+code[0];tabs[page]=+code[1];render()}
+function numeric(k,label){return field(k,label,inputs[k],'number')}
+function valuationUI(){
+ const c=inputs
+ return section('Valuation',opts('model',['Forward P/E','DCF','Reverse DCF'],model)+p(sub('กรอกข้อมูลที่ขาดในสกุลเดียวกัน · สมมติฐานด้านล่างปรับได้'))+field('sym','Ticker',c.sym)+opts('currency',['USD','THB'],+(c.currency==='THB'))+'<div class="fields">'+numeric('price','ราคาต่อหุ้น')+(model?numeric('fcf','FCFE / หุ้น TTM'):numeric('eps','EPS ปีหน้า'))+'</div>'+sub(c.asof&&c.price?'วันที่ราคาจากรายงาน '+esc(c.asof):'ตรวจวันที่ราคาก่อนคำนวณ')+(model?slider('g','Growth 5Y',-30,60,0.5,c.g,'%')+slider('r','Discount rate',4,25,0.25,c.r,'%')+slider('t','Terminal growth',0,5,0.25,c.t,'%'):slider('pe','Target P/E',1,100,0.5,c.pe))+'<div id="out" aria-live="polite">'+output()+'</div>'+tools(chip('snapshot','เก็บใน Memory'),chip('reset','คืนค่า')))+report()
+}
+function valid(){const c=inputs;return c.sym.trim()&&c.price>0&&(model?c.fcf>0&&c.r>c.t:c.eps>0)&&[c.price,model?c.fcf:c.eps].every(Number.isFinite)}
+function output(){
+ const c=inputs
+ if(!valid())return note('ระบุ Ticker ราคา และ '+(model?'FCFE ต่อหุ้นที่เป็นบวก โดย Discount rate ต้องสูงกว่า Terminal growth':'EPS ปีหน้าที่เป็นบวก')+' ก่อนคำนวณ')
+ const v=model?dcf(c,c.g):c.eps*c.pe,delta=(v/c.price-1)*100
+ if(!Number.isFinite(delta)||!Number.isFinite(v))return note('ตรวจขนาดตัวเลข')
+ let text='มูลค่าตามสมมติฐาน '+v.toFixed(2)+' '+c.currency+' · '+(delta>=0?'สูง':'ต่ำ')+'กว่าราคา '+Math.abs(delta).toFixed(1)+'%'
+ if(model===2){
+ let lo=-99,hi=500
+ if(dcf(c,lo)>c.price||dcf(c,hi)<c.price)return note('อัตราเติบโตอยู่นอกช่วงที่คำนวณได้')
+ for(let j=0;j<64;j++){const mid=(lo+hi)/2;if(dcf(c,mid)>c.price)hi=mid;else lo=mid}
+ text='ราคานี้ต้องการการเติบโต '+hi.toFixed(2)+'% ต่อปี 5 ปี ต่างจากสมมติฐานของคุณ '+(hi-c.g).toFixed(2)+' จุดเปอร์เซ็นต์\n'+text
+ }else if(!model)text+=' · ตลาดให้ P/E '+(c.price/c.eps).toFixed(1)+' เท่า'
+ else text+='\nFCFE ปี 1–5 ต่อหุ้น · '+[1,2,3,4,5].map(k=>(c.fcf*(1+c.g/100)**k).toFixed(2)).join(' / ')
+ return note('<b>Model Conclusion · คำนวณทันที</b>'+p(text))
+}
+
+
+function specific(){
+ const k=current()
+ if(k==='01')return report()+feed()
+ if(k==='42')return memory()+report()
+ if(k==='21')return valuationUI()
+ let body=report()
+ if(k==='00')body+=section('Across markets',pages.slice(1).map((n,i)=>row('go:'+(i+1)+'0',esc(data[n].title),n)).join(''))
+ 
+ if(['02','20','31','32'].includes(k)&&local.history.length>1)body+=section('Timeline · ในรอบทดลอง',local.history.filter(h=>h.date!==data.date).map(h=>detail(esc(h.date+' · '+h.pages[page].title),esc(h.pages[page].conclusion))).join(''))
+ if(k==='12')body+=section('Rate stress test',sub('ปรับอัตราคิดลดจาก Model แบบสมมติ ไม่ใช่ประมาณการ Fed')+opts('scenario',['−1 pp','ฐาน','+1 pp'],scenario)+p('Discount rate '+(inputs.r+scenario-1)+'%')+b('apply','ใช้กรณีนี้ใน DCF','primary'))
+ if(k==='20')body+=section('Custom score',p('ประเมินเอง 0–100 แล้วกำหนดน้ำหนักสัมพัทธ์')+['Business','Growth','Valuation'].map((n,i)=>'<div class="fields">'+field('rating'+i,n,rating[i]??'','number')+field('weight'+i,'น้ำหนัก',weights[i],'number')+'</div>').join('')+b('calculate','คำนวณคะแนน','primary')+'<div id="score"></div>')+tools(chip('new','บันทึก Thesis'),chip('go:22','ตรวจงบ'),chip('go:21','Model'))
+ if(k==='30')body+=feed(true)
+ if(k==='40'){
+ const m=getData(),nodes=[['Event',m.Event||cur().title],['Asset',m.Asset||plain(cur())],['Impact',m.Impact||cur().conclusion],['Second order',m.Second||cur().watch]]
+ body=section('Event map','<div class="graph">'+nodes.map(([n],i)=>b('node:'+i,n,(i===0||i===3?'wide ':'')+(i===node?'active':''))).join('')+'</div>'+note(esc(nodes[node][1]))+tools(chip('go:10','Macro'),chip('go:20','Stocks'),chip('go:41','Ideas')))+body
+ }
+ if(k==='41')body+=tools(chip('save','เก็บไอเดีย'),chip('predict','บันทึกคำคาดการณ์'))
+ return body
+}
+function render(reset=true){
+ const y=main.scrollTop
+ $('h1').textContent=pages[page]
+ $('.tabs').innerHTML=nav[page].map((n,i)=>b('tab:'+i,n,'',i===tabs[page])).join('')
+ $('footer').innerHTML=pages.map((n,i)=>b('page:'+i,icon(i)+n,'',page===i)).join('')
+ if(!data){main.innerHTML=needsPair?section('Research Preview',p('A · Briefing　B · Dashboard<br>C · Reader　A+B · Hybrid')+note(issue.includes('รหัส')?issue:'เปิดด้วยรายงานเดียวกันทั้ง 4 แบบ')+controls):section('Research Base',p(issue||'กำลังโหลดรายงานล่าสุด…')+b('sync','Sync','primary'));return}
+ if(route>=0&&!pathsToTake[route][1].includes(current()))route=-1
+ if(route>=0)indexInRoute=pathsToTake[route][1].indexOf(current())
+ const date=new Date(Date.now()+25200000).toISOString().slice(0,10)
+ const stamp=(data.date===date?'Sync ':'ฉบับล่าสุด '+data.date+' · ')+new Date(data.saved).toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'})+' ICT'
+ main.innerHTML=stampLine()+(route>=0?pathway():'')+specific()+nextStep()
+ annotate(main);main.scrollTop=reset?0:y
+}
+function action(id){
+ const [k,v]=id.split(':'),j=+v
+ if(k==='close')return close()
+ if(k==='variant'){mode=v;switcher();if(data)render();return}
+ if(k==='inspect')return inspect(v)
+ if(k==='about')return aboutPreview()
+ if(k==='pair')return pairNow()
+
+ if(k==='sync'&&!data)return sync()
+ if(k==='catalog')return catalog()
+ if(k==='go'||k==='solo'){route=-1;return go(v)}
+ if(k==='tab'||k==='page'){if(!data)return;route=-1;return go(k==='tab'?page+v:v+tabs[j])}
+ if(!data)return toast('ยังไม่มีฉบับที่อ่านได้')
+ const s=cur()
+ if(k==='start')return startPath(j)
+ if(k==='prev'||k==='next')return moveStep(k==='next'?1:-1)
+ if(k==='routes')return routeMenu()
+ if(k==='end'){route=-1;close();return render()}
+ if(k==='guide')return guide()
+ if(k==='read'||k==='source'){
+ const a=k==='read'?data[pages[j]]:s
+ return sheet(a.title,section('',p(esc(plain(a)))+note(esc(a.conclusion))+hiddenSources(a)))
+ }
+ if(k==='terms')return sheet('Investment glossary',section('แตะคำเพื่อดูความหมาย',terms.slice().sort().map(t=>'<button class="row" data-term="'+esc(t)+'">'+esc(t)+'<small>'+esc(dictionary[t][0])+'</small></button>').join('')))
+ if(k==='ask')return sheet('✧ AI · '+pages[page],tools(chip('terms','พจนานุกรมการลงทุน'))+sub('คำตอบจากรายงานที่ Sync ล่าสุด')+section(esc(s.title),detail('เกิดอะไรขึ้น?',esc(plain(s)))+detail('AI มองอย่างไร?',esc(s.conclusion))+detail('ต้องติดตามอะไร?',esc(s.watch))+hiddenSources(s)+(data.previous?.[pages[page]]?hiddenSources(data.previous[pages[page]],'ฉบับก่อนหน้า'):'')))
+ if(k==='listen'){
+ const synth=window.speechSynthesis
+ if(!synth)return toast('เครื่องนี้ไม่รองรับเสียงอ่าน')
+ if(synth.speaking)return synth.cancel()
+ utterance=new SpeechSynthesisUtterance(s.title+' '+plain(s)+' '+s.conclusion);utterance.lang='th-TH';utterance.onerror=()=>toast('ไม่สามารถเล่นเสียงได้');synth.speak(utterance);return
+ }
+ if(k==='save'){
+ const title=s.title+' · '+data.date
+ if(local.saves.some(x=>x.title===title))return toast('เก็บไว้แล้ว')
+ local.saves.unshift({...s,title});if(persist())toast('บันทึกแล้ว');return
+ }
+ if(k==='saved')return sheet('Saved · ในเครื่องนี้',local.saves.map((a,i)=>section(esc(a.title),detail('บทวิเคราะห์',esc(plain(a)+'\n'+a.conclusion))+hiddenSources(a)+chip('remove:'+i,'เอาออก'))).join('')||note('แตะ ＋ เก็บ บนการ์ดรายงาน'))
+ if(k==='remove'){local.saves.splice(j,1);persist();return action('saved')}
+ if(k==='watch'||k==='follow'){
+ if(k==='watch'){local.held=$('#held').value;local.watch=$('#watchlist').value}else local.follow=$('#follow').value
+ persist()
+ }
+ if(k==='model')model=j
+ if(k==='filter')filter=j
+ if(k==='node')node=j
+ if(k==='currency'&&inputs.currency!==(j?'THB':'USD')){inputs.currency=j?'THB':'USD';inputs.price=inputs.fcf=inputs.eps=inputs.asof='';toast('เปลี่ยนสกุลเงิน · กรุณาระบุตัวเลขใหม่')}
+ if(k==='reset')setDefaults()
+ if(k==='scenario')scenario=j
+ if(k==='apply'){inputs.r=Math.min(25,Math.max(4,inputs.r+scenario-1));scenario=1;model=1;return go('21')}
+ if(k==='snapshot'){
+ if(!valid()){if(route>=0)indexInRoute=pathsToTake[route][1].indexOf('21');return toast('กรอกข้อมูลให้ครบก่อนบันทึก')}
+ return addNote({title:inputs.sym+' · '+['P/E','DCF','Reverse DCF'][model],kind:'Model',body:$('#out').innerText+'\n'+Object.entries(inputs).map(([a,x])=>a+' '+x).join(' · ')})
+ }
+ if(k==='calculate'){
+ const r=rating.map((_,i)=>$('#rating'+i).valueAsNumber),w=weights.map((_,i)=>$('#weight'+i).valueAsNumber),sum=w.reduce((a,b)=>a+b,0)
+ if(!sum||w.some(x=>x<0)||r.some(x=>!Number.isFinite(x)||x<0||x>100))return toast('ตรวจคะแนน 0–100 และน้ำหนักรวมต้องมากกว่า 0')
+ rating=r;weights=w;$('#score').innerHTML=note('คะแนนตามน้ำหนัก '+(r.reduce((a,x,i)=>a+x*w[i],0)/sum).toFixed(1)+' / 100')+chip('saveScore','เก็บคะแนน');return
+ }
+ if(k==='saveScore')return addNote({title:s.title,kind:'Custom score',body:$('#score').innerText+' · '+rating.join('/')+' · น้ำหนัก '+weights.join('/')})
+ if(['new','predict','revise'].includes(k)){
+ const a=local.notes[j],pred=k==='predict'||a?.due
+ return sheet(pred?'Prediction':'Thesis',section('บันทึกชั่วคราว',field('subject','หัวข้อ',a?.title||s.title)+'<textarea id="body" rows="5" placeholder="เหตุผล และเกณฑ์ตรวจผล">'+esc(a?.body||'')+'</textarea>'+(pred?field('due','วันทบทวน',a?.due||'','date'):'')+b('commit','บันทึกใน Memory','primary')))
+ }
+ if(k==='commit'){
+ const title=$('#subject').value.trim(),body=$('#body').value.trim(),due=$('#due')?.value
+ if(!title||!body||due==='')return toast('กรอกข้อมูลให้ครบ')
+ return addNote({title,body,due,kind:due?'Prediction':'Thesis'})
+ }
+ if(k==='hit'||k==='miss'){local.notes[j].status=k==='hit'?1:2;persist()}
+ render(false)
+}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)action(el.dataset.a);else if(e.target===modal)close()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})
+main.oninput=e=>{
+ const x=e.target,k=x.dataset.k
+ if(/^(rating|weight)/.test(x.id)){$('#score').replaceChildren();return}
+ if(k){inputs[k]=+x.value;$('#v'+k).textContent=x.value+(k==='pe'?'':'%')}
+ else if(['sym','price','eps','fcf'].includes(x.id)){
+ if(x.id==='sym'&&inputs.sym!==x.value){for(const a of ['price','fcf','eps']){inputs[a]='';if($('#'+a))$('#'+a).value=''}inputs.asof=''}
+ inputs[x.id]=x.id==='sym'?x.value:x.value===''?'':+x.value
+ }else return
+ $('#out').innerHTML=output()
+}
+function hiddenSources(s,label='แหล่งอ้างอิง'){return '<details><summary>'+label+'</summary>'+sources(s)+'</details>'}
+const dictionary={
+ 'Risk regime':['ภาวะการรับความเสี่ยงของตลาด','ดูภาพรวมว่าตลาดกำลังรับความเสี่ยงมากขึ้นหรือลดลง เช่น เทียบหุ้น เครดิต และพันธบัตรในช่วงเดียวกัน'],
+ 'Risk-on':['ตลาดกล้ารับความเสี่ยง','นักลงทุนเอนเอียงไปหาสินทรัพย์เสี่ยง เช่น หุ้นเติบโต แต่ไม่ได้แปลว่าหุ้นทุกตัวจะขึ้น'],
+ 'Risk-off':['ตลาดลดความเสี่ยง','นักลงทุนเน้นรักษาเงินต้นมากขึ้น เช่น ลดหุ้นแล้วเพิ่มเงินสด'],
+ 'Fund Flow':['กระแสเงินทุน','ดูว่าเงินไหลเข้าหรือออกจากตลาดไหนในช่วงที่ระบุ เช่น ยอดซื้อสุทธิของต่างชาติ ราคาที่ขึ้นอย่างเดียวบอกยอดเงินไหลเข้าไม่ได้'],
+ 'Flow':['การไหลของเงิน','ควรดูยอดซื้อขายสุทธิหรือยอดเงินเข้าออกกองทุน พร้อมหน่วยและช่วงเวลา'],
+ 'Proxy':['ตัวชี้วัดทางอ้อม','ใช้ข้อมูลใกล้เคียงเมื่อไม่มีตัวเลขตรง เช่น ใช้ราคากองทุนทองดูทิศทางทอง แต่ไม่ใช่ราคาทอง Spot โดยตรง'],
+ 'Liquidity':['สภาพคล่อง','ในภาพเศรษฐกิจคือความพร้อมของเงินทุน ส่วนในตลาดคือซื้อขายได้ง่ายแค่ไหนโดยราคาไม่ขยับแรง'],
+ 'Divergence':['การเคลื่อนไหวสวนทาง','เช่น ดัชนีขึ้น แต่จำนวนหุ้นที่ขึ้นลดลง แปลว่าการขึ้นกระจุกตัวมากขึ้น'],
+ 'Inflation':['เงินเฟ้อ','ราคาสินค้าและบริการโดยรวมเพิ่มขึ้น เงินเฟ้อลดลงอาจแค่หมายถึงราคาขึ้นช้าลง'],
+ 'CPI':['ดัชนีราคาผู้บริโภค','ติดตามราคาตะกร้าสินค้าและบริการของครัวเรือน มักดูการเปลี่ยนแปลงรายเดือนและรายปี'],
+ 'PCE':['การใช้จ่ายเพื่อการบริโภคส่วนบุคคล','ในข่าวเงินเฟ้อสหรัฐฯ มักหมายถึงดัชนีราคา PCE ที่ติดตามต้นทุนการบริโภค'],
+ 'GDP':['ผลิตภัณฑ์มวลรวมในประเทศ','มูลค่าสินค้าและบริการขั้นสุดท้ายที่ผลิตภายในประเทศช่วงหนึ่ง ดู GDP จริงเพื่อแยกผลของเงินเฟ้อ'],
+ 'Fed':['ธนาคารกลางสหรัฐฯ','ดูแลนโยบายการเงินของสหรัฐฯ ท่าทีเรื่องดอกเบี้ยอาจกระทบค่าเงินและราคาสินทรัพย์'],
+ 'FOMC':['คณะกรรมการนโยบายการเงินสหรัฐฯ','คณะกรรมการของ Fed ที่ลงมติเรื่องนโยบายการเงิน ความเห็นกรรมการคนเดียวยังไม่ใช่มติรวม'],
+ 'Hawkish':['ท่าทีเน้นคุมเงินเฟ้อ','เช่น ส่งสัญญาณคงดอกเบี้ยสูงนานกว่าที่ตลาดคาด'],
+ 'Dovish':['ท่าทีเอนเอียงไปทางผ่อนคลาย','เช่น ส่งสัญญาณว่าพร้อมลดดอกเบี้ยถ้าเศรษฐกิจอ่อนแรง'],
+ 'Real yield':['ผลตอบแทนหลังหักเงินเฟ้อ','โดยประมาณคือผลตอบแทนพันธบัตรลบเงินเฟ้อคาดการณ์ เช่น 4% ลบ 2% เหลือประมาณ 2%'],
+ 'Yield':['อัตราผลตอบแทน','เช่น ผลตอบแทนพันธบัตร เมื่อราคาพันธบัตรเดิมลดลง อัตราผลตอบแทนจะสูงขึ้น'],
+ 'bps':['จุดเบสิส','100 bps เท่ากับ 1 จุดเปอร์เซ็นต์ เช่น จาก 4% เป็น 4.25% คือเพิ่ม 25 bps'],
+ 'Thesis':['เหตุผลหลักในการลงทุน','อธิบายว่าทำไมธุรกิจน่าจะดีขึ้น และหลักฐานอะไรจะทำให้ต้องเปลี่ยนมุมมอง'],
+ 'Bull case':['กรณีด้านบวก','สมมติฐานที่ทำให้ผลดีกว่าคาด เช่น ยอดขายและอัตรากำไรเพิ่มพร้อมกัน'],
+ 'Bear case':['กรณีด้านลบ','สมมติฐานที่ทำให้ผลแย่กว่าคาด เช่น ต้นทุนสูงขึ้นแต่ปรับราคาขายไม่ได้'],
+ 'Earnings':['ผลประกอบการ','ดูทั้งกำไร รายได้ และสาเหตุ เช่น กำไรเพิ่มจากการขายสินทรัพย์อาจเกิดครั้งเดียว'],
+ 'Guidance':['ประมาณการจากผู้บริหาร','เป้าหรือช่วงที่บริษัทคาดไว้สำหรับอนาคต เช่น รายได้ไตรมาสหน้า ต่างจากประมาณการของนักวิเคราะห์'],
+ 'Consensus':['ค่าคาดการณ์รวมของนักวิเคราะห์','ตัวเลขที่รวบรวมจากนักวิเคราะห์หลายราย เช่น EPS เฉลี่ยที่คาดก่อนประกาศงบ'],
+ 'Margin':['อัตรากำไร','ในงบการเงินคือกำไรเทียบรายได้ เช่น กำไร 10 จากรายได้ 100 คิดเป็น 10%'],
+ 'CapEx':['รายจ่ายลงทุนระยะยาว','เงินที่จ่ายเพื่อซื้อหรือสร้างสินทรัพย์ เช่น โรงงานและศูนย์ข้อมูล'],
+ 'EPS':['กำไรต่อหุ้น','กำไรส่วนของผู้ถือหุ้นสามัญต่อจำนวนหุ้นเฉลี่ยในงวด ใช้ดูว่ากำไรต่อหนึ่งหุ้นเปลี่ยนอย่างไร'],
+ 'P/E':['ราคาต่อกำไรต่อหุ้น','ราคา 100 บาท หาร EPS 5 บาท เท่ากับ 20 เท่า ต้องดูด้วยว่าใช้กำไรปีไหน'],
+ 'Forward P/E':['ราคาต่อกำไรในอนาคต','ใช้ EPS ที่คาดไว้ เช่น กำไรปีหน้า ถ้าประมาณการกำไรลดลง ตัวคูณจะสูงขึ้นที่ราคาเดิม'],
+ 'FCF':['กระแสเงินสดอิสระ','มักคำนวณจากกระแสเงินสดดำเนินงานหักรายจ่ายลงทุน ตรวจนิยามก่อนนำไปประเมินมูลค่า'],
+ 'FCFE':['เงินสดอิสระสำหรับผู้ถือหุ้น','เงินสดหลังดำเนินงาน ลงทุน และรวมผลการกู้หรือจ่ายคืนหนี้สุทธิแล้ว ใน Model นี้ใช้ต่อหุ้น'],
+ 'TTM':['ย้อนหลัง 12 เดือน','รวม 4 ไตรมาสล่าสุดที่มีข้อมูล ซึ่งอาจไม่ตรงกับปีปฏิทิน'],
+ 'DCF':['การคิดลดกระแสเงินสด','แปลงเงินที่คาดว่าจะได้รับในอนาคตให้เป็นมูลค่าวันนี้ เช่น 110 บาทปีหน้าที่อัตราคิดลด 10% เท่ากับ 100 บาทวันนี้'],
+ 'Reverse DCF':['ย้อนหาการเติบโตที่ราคาสะท้อน','เริ่มจากราคาหุ้น แล้วคำนวณว่าเงินสดต้องโตเท่าไรจึงรองรับราคานั้นได้ ภายใต้สมมติฐานที่เลือก'],
+ 'Discount rate':['อัตราคิดลด','ผลตอบแทนที่ต้องการเพื่อชดเชยเวลาและความเสี่ยง ยิ่งสูง มูลค่าปัจจุบันของเงินก้อนเดิมยิ่งต่ำ'],
+ 'Terminal growth':['อัตราโตระยะยาว','สมมติฐานการโตหลังช่วงประมาณการ 5 ปี ในสูตรนี้ต้องต่ำกว่าอัตราคิดลด'],
+ 'Growth':['การเติบโต','ดูว่าตัวเลขใดเติบโตและเทียบกับช่วงไหน เช่น Growth 5Y ใน DCF คือการโตต่อปีของเงินสดตลอดห้าปี'],
+ 'XAUUSD':['ราคาทองคำเทียบดอลลาร์','แสดงราคาทองคำหนึ่งทรอยออนซ์ในหน่วยดอลลาร์สหรัฐ'],
+ 'Futures':['สัญญาซื้อขายล่วงหน้า','สัญญาที่อิงราคาในอนาคต มีวันหมดอายุ ราคาจึงอาจต่างจากตลาดปัจจุบัน'],
+ 'Spot':['ราคาซื้อขายปัจจุบัน','ราคาอ้างอิงสำหรับซื้อขายและส่งมอบตามกำหนดตลาดปัจจุบัน ต่างจากสัญญาล่วงหน้า'],
+ 'ETF':['กองทุนที่ซื้อขายในตลาดหลักทรัพย์','ซื้อขายได้เหมือนหุ้น เช่น กองทุนที่ติดตามดัชนี S&P 500'],
+ '13F':['รายงานการถือหลักทรัพย์รายไตรมาส','ผู้จัดการลงทุนที่เข้าเกณฑ์ในสหรัฐฯ เปิดเผยหลักทรัพย์บางประเภท ข้อมูลสะท้อนวันสิ้นไตรมาส ไม่ใช่พอร์ตปัจจุบัน']
+}
+const terms=Object.keys(dictionary).sort((a,b)=>b.length-a.length)
+const normalize=t=>t.toLowerCase().replace(/[- ‑–]+/g,' ')
+const lookup=new Map(terms.map(t=>[normalize(t),t]))
+const pattern=new RegExp('(?<![A-Za-z0-9])('+terms.map(t=>t.replace(/[- ]/g,'[- ‑–]')).join('|')+')(?![A-Za-z0-9])','gi')
+function annotate(root){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+ let n;const nodes=[]
+ while(n=walker.nextNode())if(!n.parentElement.closest('button,a,summary,textarea,select,.term,#out,#score,svg,small')&&n.parentElement.closest('section,#summary,.note,label'))nodes.push(n)
+ for(const node of nodes){
+ const str=node.data,frag=document.createDocumentFragment(),used=new Set()
+ let pos=0
+ for(const m of str.matchAll(pattern)){
+ const key=lookup.get(normalize(m[0]))
+ if(!key||used.has(key))continue
+ used.add(key)
+ const el=document.createElement('button')
+ el.className='term';el.type='button';el.textContent=m[0];el.dataset.term=key
+ el.setAttribute('aria-label',m[0]+' · ดูความหมาย')
+ frag.append(str.slice(pos,m.index),el);pos=m.index+m[0].length
+ }
+ if(pos){frag.append(str.slice(pos));node.replaceWith(frag)}
+ }
+}
+const tip=document.createElement('dialog')
+tip.id='gloss';tip.setAttribute('aria-labelledby','gloss-name')
+document.body.append(tip)
+function explain(key){
+ const [th,meaning]=dictionary[key]
+ tip.innerHTML='<div class="line"><strong id="gloss-name">'+esc(key)+'</strong><button class="icon" aria-label="ปิดคำอธิบาย">✕</button></div><h3>'+esc(th)+'</h3>'+p(esc(meaning))
+ tip.querySelector('button').onclick=()=>tip.close()
+ tip.showModal()
+}
+tip.onclick=e=>{if(e.target===tip)tip.close()}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-term]')
+ if(el){e.preventDefault();e.stopImmediatePropagation();explain(el.dataset.term)}
+},true)
+document.addEventListener('keydown',e=>{if(tip.open&&e.key==='Escape'){e.stopImmediatePropagation();tip.close()}},true)
+const modes=['A','B','C','H'],names=['Briefing','Dashboard','Reader','Hybrid A+B']
+let mode=modes.includes(location.hash.slice(1))?location.hash.slice(1):'A',items=[]
+const lab=document.querySelector('#lab')
+function switcher(){
+ document.querySelector('#app').dataset.mode=mode
+ lab.innerHTML='<small>PREVIEW</small><div>'+modes.map((m,i)=>b('variant:'+m,i===3?'A+B':m,'',mode===m)).join('')+'</div>'
+}
+function stampLine(){
+ return '<div class="time">'+b('about',names[modes.indexOf(mode)]+' ⓘ')+'<span>'+new Date(data.saved).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'})+' ICT</span></div>'
+}
+const label=x=>'<div class="label">'+esc(x)+'</div>'
+const sample=x=>'<span class="snip">'+esc(x)+'</span>'
+const num=i=>String(i+1).padStart(2,'0')
+function cards(list){
+ return '<div class="grid">'+list.map(({k,v,id})=>{
+ const metric=v.match(/(?:[+−-]?\d[\d,.]*\s?(?:%|bps\b|จุดเปอร์เซ็นต์)|(?:USD|THB)\s?[\d,.]+|[Rr]isk[- ](?:[Oo]ff|[Oo]n))/)
+ const preview=metric?sample(v.slice(Math.max(0,metric.index-34),metric.index+metric[0].length+48)):sample(v)
+ return b('inspect:'+id,'<strong>'+esc(k)+'</strong>'+(metric?'<span class="metric">'+esc(metric[0])+'</span>':'')+preview,'tile')
+ }).join('')+'</div>'
+}
+function stack(list){
+ return '<section class="stack">'+list.map(({k,v,id})=>b('inspect:'+id,'<span class="num">'+num(id)+'</span><span><strong>'+esc(k)+'</strong>'+sample(v)+'</span><em>›</em>','')).join('')+'</section>'
+}
+function report(){
+ const s=cur(),map=getData(),keys=tags[idx()],lead=titles[idx()]
+ items=keys.filter(k=>map[k]).map((k,id)=>({k,v:map[k],id}))
+ if(!items.length)items=[{k:pages[page],v:plain(s),id:0}]
+ const title=tabs[page]&&map[items[0].k]?items[0].v:s.title
+ const headline='<section class="lead">'+label(lead)+'<h2>'+esc(title)+'</h2>'+b('inspect:0','อ่านประเด็นหลัก <span>›</span>','more')+'</section>'
+ const focus=b('inspect:watch','<span><strong>Watch next</strong>'+sample(s.watch)+'</span>›','mix')
+ const ai=b('inspect:ai','<span><strong>✧ AI Conclusion</strong>'+sample(s.conclusion)+'</span>›','mix')
+ const detailList=items.slice(1)
+ let html
+ if(mode==='A')html=headline+label('Key stories')+stack(items)+ai+focus
+ if(mode==='B')html=headline+label('Market signals')+cards(items)+conclusion()
+ if(mode==='C')html='<section class="reader">'+label(lead)+'<h2>'+esc(s.title)+'</h2>'+items.map(({k,v,id})=>'<article><h3><span>'+num(id)+'</span>'+esc(k)+'</h3>'+p(esc(v))+'</article>').join('')+'</section>'+conclusion()
+ if(mode==='H'){
+ const key=detailList.slice(0,2),rest=detailList.slice(2)
+ html=headline+ai+(key.length?label('At a glance')+cards(key):'')+(rest.length?label('Explore')+stack(rest):'')+focus
+ }
+ return html+tools(chip('listen','ฟัง / หยุด'),chip('save','＋ เก็บ'),chip('guide','Guide'),chip('routes','Workflows'))
+}
+function inspect(k){
+ const s=cur(),a=k==='ai'?{k:'✧ AI Conclusion',v:s.conclusion}:k==='watch'?{k:'Watch next',v:s.watch}:items[+k]
+ sheet(a.k,section('',sub(esc(s.title))+p(esc(a.v))+hiddenSources(s)))
+}
+function aboutPreview(){
+ sheet('Research Preview',section('เปรียบเทียบ 4 แบบ',p('A · สรุปสั้น แตะอ่านทีละเรื่อง')+p('B · การ์ดข้อมูลเรียงข้างกัน')+p('C · อ่านบทวิเคราะห์ฉบับเต็ม')+p('A+B · สรุปก่อนแล้วเปรียบเทียบข้อมูล')+note('ทั้งสี่แบบอ่านรายงานเดียวกันจากตอนเปิดหน้านี้ การทดลองและบันทึกจะหายเมื่อปิดหรือรีโหลด ไม่มีผลกับ Research จริง')))
+}
+switcher()
+render()
+sync()
+</script></html>
