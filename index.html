@@ -244,6 +244,63 @@ header{padding:6px 15px 9px}
 #app #priceDate{display:block;line-height:1.45}
 @media(max-width:359px){#app .time{gap:1px}#app .opts button{font-size:12px}#app .matrix{grid-template-columns:1fr}#app .unit:nth-last-child(1):nth-child(odd){grid-column:auto}}
 @media(prefers-reduced-motion:no-preference){#app .trailitem:active,#app .unit:active,#app .strip:active,#app .cover:active{opacity:.82}}
+
+@media (min-width: 960px) and (pointer: fine){
+#app,#desk{width:100%;max-width:none;height:100dvh;margin:0;background:#f2f5f9}#app[hidden],#desk[hidden]{display:none!important}
+#app header{background:white;border-bottom:1px solid #dce5ed;height:61px;min-height:61px;padding:0 var(--pad);gap:10px}
+#app header #brand{background:linear-gradient(140deg,#0a9684,#09263f);height:34px;width:34px}
+#app header b{font-size:19px;letter-spacing:-.65px}
+#app footer{position:static;display:flex;align-items:stretch;gap:4px;background:transparent;border:0;box-shadow:none;padding:0;margin:0 auto;flex:0 1 550px;height:100%;min-width:0}
+#app footer button{display:flex;flex-direction:row;justify-content:center;gap:7px;align-items:center;border:0;border-bottom:3px solid transparent;font-size:14px;font-weight:530;color:#526176;min-width:0;flex:1;border-radius:0;padding:0 5px;min-height:0;white-space:nowrap}
+#app footer button[aria-pressed=true]{color:#007566;background:#f1f9f8;border-bottom-color:#03897b}
+#app footer svg{width:18px;height:18px}
+#app main{padding:0 var(--pad) 45px;max-width:none;width:100%;display:block;overflow:auto}
+#app .headline{display:flex;align-items:center;gap:22px;padding:21px 0 17px}
+#app .headline h1{font-size:26px;letter-spacing:-1px;line-height:1.25}
+#app .tabs{margin:0;gap:2px;width:auto;flex:none;padding:3px;background:#e2e9f2}
+#app .tabs button{font-size:14px;padding:0 19px;min-height:33px;white-space:nowrap;flex:auto}
+#app .tabs button[aria-pressed=true]{background:white;color:#152d48;box-shadow:0 1px 4px #18345118}
+#app .time{display:flex;align-items:center;margin:0 0 0 auto;gap:12px}#app .time small{font-size:12px;white-space:nowrap}
+#app .gridMac{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(300px,1fr);gap:24px;align-items:start}
+#app .lane{display:flex;flex-direction:column;gap:14px;min-width:0}
+#app .lane>*{margin:0!important}#app .lane section{padding:19px;border:1px solid #e0e7ed;box-shadow:none}
+#app .cover{min-height:184px;padding:25px 29px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border-radius:19px}
+#app .cover strong{font-size:clamp(21px,2vw,30px);max-width:73%;line-height:1.4;letter-spacing:-.45px}
+#app .cover svg{max-width:35%;height:auto}#app .cover .cap{font-size:12px;letter-spacing:1.6px}
+#app .lane .group{font-size:19px;letter-spacing:-.4px;text-transform:none;padding:6px 0 0}
+#app .trailcards{border-radius:17px;border:1px solid #dfe6ef;overflow:hidden;background:white}
+#app .trailitem{padding:18px 21px;min-height:88px}#app .snip{line-height:1.55;font-size:15px;display:block;white-space:normal;max-height:none}
+#app .lane .strip{border-radius:15px;padding:17px}#app .lane .strip strong{font-size:15px}
+#app .lane .purpose{background:white;border:1px solid #dfe6ef;padding:13px 16px;border-radius:14px;text-align:left}
+#app .lane .unit{min-height:122px;padding:18px;border:1px solid #dfe6ef}
+#app .lane .unit strong,#app .trailitem strong{font-size:16px}
+#app .tools{justify-content:flex-end}
+#paper{width:min(780px,90vw)!important;max-width:90vw!important;margin:auto;border-radius:22px}#sheet{max-width:700px}
+#modal{justify-content:center}
+body{padding:0;--pad:max(40px,(100vw - 1200px)/2);background:#f2f5f9}
+#switch{display:none}
+#app>header{display:grid;grid-template-columns:1fr min(604px,calc(40vw + 28px)) 1fr;gap:0}
+.idGroup,.researchTools{display:flex;align-items:center;gap:9px}
+#app header footer{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;width:100%;height:60px}
+#app .headline{padding-inline:var(--pad);gap:16px;flex-wrap:wrap}
+#app .researchTools button{min-height:34px}
+#app .researchTools .push{margin:0}
+#app .time{gap:9px}
+#app .time small{white-space:normal}
+.workspaceJump{justify-self:end;background:#163652;color:white;border-radius:10px;font-size:13px;width:103px;height:34px;min-height:34px}
+body>.workspaceJump{position:fixed;top:13px;z-index:10;background:#006e60}
+body:not(.trading)>.workspaceJump{display:none}
+body>.workspaceJump.compact{width:84px;font-size:12px}
+.reportMetrics .line{padding:9px 0;border-top:1px solid #e1e8ef}
+.reportMetrics small{display:block;margin-bottom:9px}
+#app .lane,.headline{overflow-wrap:anywhere}
+@media(max-width:1160px){
+ #app .gridMac{gap:15px}
+ #app .tabs button{padding-inline:11px}
+ #app .headline{gap:10px}
+ #app .time{font-size:12px;gap:6px}
+}
+}
 </style>
 <button id="switch" aria-label="สลับแอป" aria-controls="chooser" aria-expanded="false"><i></i></button>
 <div id="curtain" hidden></div>
@@ -399,7 +456,7 @@ let page=0,tabs=[0,0,0,0,0],filter=0,region=0,scenario=1,stock=0,model=0,person=
 const current=()=>page+''+tabs[page]
 const titles=['Morning Brief','ข่าวของฉัน','Weekly Review','Global Macro','Fund Flow','Macro Scenarios','Equity Thesis','Valuation Model','Earnings Review','Investor Watch','Investor Debate','Disclosures','Connections','Opportunities','Research Memory']
 function toast(s){const t=$('#toast');t.hidden=false;t.textContent=s;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2100)}
-function background(value){$("#switch").inert=value;document.querySelectorAll("header,nav,main,footer").forEach(el=>el.inert=value)}
+function background(value){$("#switch").inert=value;document.querySelectorAll("header,nav,main,footer,.headline").forEach(el=>el.inert=value)}
 const sheetTrail=[]
 function backSheet(){
  const last=sheetTrail.pop()
@@ -596,6 +653,7 @@ function specific(){
  return body
 }
 function render(reset=true){theme()
+ if(desktopMedia.matches){deskLine.querySelector('.time')?.remove();desktopNodes=null}
  const y=main.scrollTop
  $('h1').textContent=pages[page]
  $('.tabs').innerHTML=nav[page].map((n,i)=>b('tab:'+i,n,'',i===tabs[page])).join('')
@@ -606,7 +664,7 @@ function render(reset=true){theme()
  const date=new Date(Date.now()+25200000).toISOString().slice(0,10)
  const stamp=(data.date===date?'อัปเดต ':'ฉบับล่าสุด '+data.date+' · ')+new Date(data.saved).toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'})+' ICT'
  main.innerHTML=(route>=0?pathway():'')+'<div class="time"><small id="state">'+esc(issue||stamp)+'</small>'+b('sync','↻ Sync','pathlink')+(route<0?b('routes','Workflows ⌄','pathlink'):'')+'</div>'+b('guide','<span>'+esc(askHere())+'</span><em>Guide</em>','purpose')+specific()+nextStep()
- $('#state').dataset.stamp=stamp;annotate(main);main.scrollTop=reset?0:y
+ $('#state').dataset.stamp=stamp;annotate(main);arrangeReport();main.scrollTop=reset?0:y
 }
 function action(id){
  const [k,v]=id.split(':'),j=+v
@@ -941,8 +999,10 @@ function workspace(trading){
    frame.title='Trading Dashboard'
    frame.referrerPolicy='no-referrer'
    frame.src='https://srtzp.github.io/Dashboard/'
+   frame.addEventListener('load',observeTrading)
    desk.append(frame)
   }
+  positionJump()
  }else if(!data||modal.hidden&&current()!=='21')sync()
 }
 let startY,dragged=false
@@ -959,6 +1019,111 @@ $('#toResearch').onclick=()=>workspace(false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!chooser.hidden){e.stopImmediatePropagation();choose(false)}},true)
 document.onvisibilitychange=()=>{if(!document.hidden&&desk.hidden&&modal.hidden&&current()!=='21'&&!needsPair)sync()}
 window.onpageshow=e=>{if(e.persisted&&desk.hidden&&modal.hidden&&current()!=='21')sync()}
+// Desktop presentation only. Move existing controls so drafts, listeners and the Trading frame survive resizing.
+const desktopMedia=matchMedia('(min-width: 960px) and (pointer: fine)')
+const researchHead=app.querySelector('header'), originalHead=[...researchHead.children]
+const pageHeading=$('h1'), subnav=$('.tabs'), primaryNav=$('footer')
+const deskLine=document.createElement('div'), deskTools=document.createElement('div')
+deskLine.className='headline'
+deskTools.className='researchTools'
+const tradeJump=document.createElement('button'), researchJump=document.createElement('button')
+tradeJump.className=researchJump.className='workspaceJump'
+tradeJump.textContent='↗ Trading'
+researchJump.textContent='↗ Research'
+tradeJump.onclick=()=>workspace(true)
+researchJump.onclick=()=>workspace(false)
+let desktopNodes=null
+function arrangeReport(){
+ if(!desktopMedia.matches || !data)return
+ const nodes=[...main.children],grid=document.createElement('div')
+ const left=document.createElement('div'),right=document.createElement('div')
+ grid.className='gridMac'
+ left.className=right.className='lane'
+ const stamp=main.querySelector('.time')
+ if(stamp)deskLine.insertBefore(stamp,deskTools)
+ for(const el of nodes){
+  if(el===stamp)continue
+  const secondary=el.matches('.purpose,.strip,.tools,.move,.note')
+  if(secondary)right.append(el)
+  else left.append(el)
+ }
+ // Only numbers already validated by the report's Model parser, never preview data.
+ const v=autoData?.value
+ if(page===2 && v?.sym){
+  const rows=[['Price',v.price],['EPS',v.eps],['FCFE / share',v.fcf]].filter(([,n])=>Number.isFinite(n))
+  if(rows.length){
+   const panel=document.createElement('section')
+   panel.className='reportMetrics'
+   panel.innerHTML='<h3>'+esc(v.sym)+' · '+esc(v.currency)+'</h3>'+sub('จากรายงาน'+(v.asof?' · ราคา '+esc(v.asof):''))+
+    rows.map(([k,n])=>'<div class="line"><span>'+k+'</span><b>'+n.toLocaleString('en-US',{maximumFractionDigits:6})+'</b></div>').join('')
+   right.insertBefore(panel,right.querySelector('.watch,.tools,.move'))
+  }
+ }
+ desktopNodes=nodes
+ grid.append(left,right)
+ main.replaceChildren(grid)
+}
+function desktopLayout(){
+ const wide=desktopMedia.matches
+ if(!chooser.hidden)choose(false)
+ if(wide){
+  const brandBox=document.createElement('div')
+  brandBox.className='idGroup'
+  brandBox.append(originalHead[0],Object.assign(document.createElement('b'),{textContent:'Research'}))
+  deskTools.append(...originalHead.slice(2))
+  researchHead.replaceChildren(brandBox,primaryNav,tradeJump)
+  deskLine.replaceChildren(pageHeading,subnav,deskTools)
+  main.before(deskLine)
+  desk.after(researchJump)
+  arrangeReport()
+ }else{
+  researchJump.remove()
+  if(desktopNodes)main.replaceChildren(...desktopNodes)
+  desktopNodes=null
+  deskLine.remove()
+  researchHead.replaceChildren(...originalHead)
+  main.before(subnav)
+  main.after(primaryNav)
+ }
+ positionJump()
+}
+let tradingObserver,layoutFrame
+function positionJump(){
+ if(!desktopMedia.matches || desk.hidden)return
+ const frame=desk.querySelector('iframe')
+ const edge=Math.max(40,(innerWidth-1200)/2)
+ let right=edge
+ try{
+  const doc=frame?.contentDocument
+  const controls=doc?.querySelector('.v491-header-controls')?.getBoundingClientRect()
+  if(controls?.width)right=Math.max(edge,innerWidth-controls.left+10)
+  const tabs=doc?.querySelector('#tabsMain')?.getBoundingClientRect()
+  const room=innerWidth-right-(tabs?.right||0)-6
+  researchJump.classList.toggle('compact',room<103)
+  researchJump.textContent=room<103?'Research':'↗ Research'
+  researchJump.hidden=!!doc?.querySelector('dialog[open]')
+ }catch{researchJump.hidden=false}
+ researchJump.style.right=right+'px'
+}
+function observeTrading(){
+ tradingObserver?.disconnect()
+ if(!desktopMedia.matches)return
+ const doc=desk.querySelector('iframe')?.contentDocument
+ if(doc?.body){
+  tradingObserver=new MutationObserver(()=>{
+   if(desk.hidden || layoutFrame)return
+   layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;positionJump()})
+  })
+  const header=doc.querySelector('header.topbar')
+  if(header)tradingObserver.observe(header,{subtree:true,attributes:true,attributeFilter:['class','style']})
+  tradingObserver.observe(doc.body,{subtree:true,attributes:true,attributeFilter:['open','hidden'],childList:true})
+ }
+ positionJump()
+}
+desktopMedia.addEventListener('change',()=>{desktopLayout();observeTrading()})
+window.addEventListener('resize',positionJump)
+if(desktopMedia.matches)desktopLayout()
+
 render()
 workspace(location.hash!=='#research')
 </script></html>
