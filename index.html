@@ -362,6 +362,11 @@ body>.workspaceJump.compact{width:84px;font-size:12px}
 .svPanel label{display:block;margin:12px 0}.svPanel input[type=range]{display:block;accent-color:#125d6b;width:100%;padding:0;height:32px}
 .svPanel h3{margin-top:12px}.svPanel .tools button{padding:9px 12px}
 @media(min-width:900px){.svPanel .svTick{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.sqPanel{margin:9px 0;padding:10px 12px!important;border:1px solid #dbe5ef;border-radius:14px;background:#f5f8fc;overflow-wrap:anywhere;font-size:14px}
+.sqPanel summary,.sqPanel a{color:#164e78;font-weight:600;cursor:pointer;line-height:1.55}
+.sqPanel details{border-top:1px solid #dbe5ef;padding:10px 0}
+.sqRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;color:#263f59;font-variant-numeric:tabular-nums}
+.sqRow small,.sqRow a{display:block}.sqRow span:last-child{text-align:right}
 </style>
 <button id="switch" aria-label="สลับแอป" aria-controls="chooser" aria-expanded="false"><i></i></button>
 <div id="curtain" hidden></div>
@@ -862,7 +867,7 @@ function upcoming(){
  return rbButton('go:40','Calendar · รอผล '+events.filter(x=>x.status==='pending').length,events.length?events[0].date+' · '+events[0].title:'ดูวันประกาศและสิ่งที่ต้องติดตาม')
 }
 function researchLens(sym){
- const e=engineData(),m=e.monitor?.[sym],drivers=e.exposure?.[sym],st=parts(data.Stocks)
+ const e=engineData(),m=e.monitor?.[sym]||data.stockModels?.[sym]?.timeline?.theses?.[0],drivers=e.exposure?.[sym],st=parts(data.Stocks)
  const isMain=sym===activeSymbol()
  const own=local.myViews?.[sym]
  const thesis=m?.thesis||(isMain?st.Thesis:'')
@@ -871,13 +876,13 @@ function researchLens(sym){
  (drivers?detail('Exposure · '+esc(drivers.day),esc(drivers.drivers)+evidenceLink(drivers.url)):'')+
  rbLine('AI Challenge',challenge||'รอบนี้ยังไม่มีบทวิเคราะห์ค้านแยก')+
  (m?rbLine('ทบทวนเมื่อ',m.trigger)+evidenceLink(m.url):isMain&&st.Bear?rbButton('inspect:Bear','ดู Bear Case',st.Bear):'')+
- (own?rbLine('My View',own.text):sub('My View เว้นว่างได้ · เก็บในเครื่องนี้เท่านั้น'))+
+ thesisPast(sym)+(own?rbLine('My View',own.text):sub('My View เว้นว่างได้ · เก็บในเครื่องนี้เท่านั้น'))+
  tools(chip('myView:'+encodeURIComponent(sym),own?'แก้ My View':'เพิ่ม My View'),chip('go:41','ดูเหตุการณ์')))
 }
 function tracked(){
- const e=engineData(),symbols=[...new Set([...reportFeeds().map(x=>x.symbol),...Object.keys(e.monitor||{}),...Object.keys(e.exposure||{})])].filter(Boolean)
+ const e=engineData(),symbols=[...new Set([...reportFeeds().map(x=>x.symbol),...Object.keys(e.monitor||{}),...Object.keys(e.exposure||{}),...stockModels()])].filter(Boolean)
  if(!symbols.length)return ''
- return rbCard('Thesis monitor',symbols.map(x=>rbButton('researchLens:'+encodeURIComponent(x),x+' · '+(e.monitor?.[x]?.state||'รอตรวจ'),e.monitor?.[x]?.thesis||e.exposure?.[x]?.drivers||'เปิดเพื่อบันทึกมุมมองส่วนตัว')).join(''))
+ return rbCard('Thesis monitor',symbols.map(x=>rbButton('researchLens:'+encodeURIComponent(x),x+' · '+(e.monitor?.[x]?.state||data.stockModels?.[x]?.timeline?.theses?.[0]?.state||'รอตรวจ'),e.monitor?.[x]?.thesis||data.stockModels?.[x]?.timeline?.theses?.[0]?.thesis||e.exposure?.[x]?.drivers||'เปิดเพื่อบันทึกมุมมองส่วนตัว')).join(''))
 }
 function marketPanel(){
  const t=engineData().tape||[]
@@ -1043,6 +1048,47 @@ function stockOutput(v){
  b('svCase:1','Reset to base')+sub('Temporary changes only. Selecting another case or ticker resets the sliders.')+'</details>'+
  '<details><summary>Cash flows & sensitivity</summary>'+rbLine('Year 1 → 5 per share',f.cf.map(n).join(' · '))+rbLine('PV · years 1–5',n(f.pv))+rbLine('PV · terminal',n(f.tv))+rbLine('Net assets / share',n(f.bridge))+rbLine('Rate +1 / −1 pp',n(f.ratePlus1)+' / '+n(f.rateMinus1))+sub('Terminal growth '+n(params.g)+'% · Other assumptions fixed when solving for the implied rate.')+'</details>'
 }
+function stockQuality(v){
+ const today=rbDay(),days=d=>Math.round((Date.parse(today)-Date.parse(d))/86400000)
+ const rows=[['Close',v.priceDate,4,v.quote],['Financial inputs',v.period,120,v.refs?.[0]],['Results',v.observation.end,120,v.observation.ref],['AI review',v.reviewed,30,v.reviewSource]]
+ let alerts=0
+ const checks=rows.map(([name,date,limit,ref])=>{
+  const n=days(date),missing=!Number.isFinite(n)||n<0||!/^https:\/\//.test(ref||'')
+  const label=missing?'Check source':n>=limit?'Review':'In range'
+  if(missing||n>=limit)alerts++
+  return '<div class="sqRow"><span>'+name+' · '+esc(date||'—')+'<small>'+(!Number.isFinite(n)||n<0?'No valid date':n+'d old')+' · review at '+limit+'d</small></span><span>'+label+' '+modelSource(ref,'Source')+'</span></div>'
+ }).join('')
+ return '<details class="sqPanel"><summary>Data quality · '+(alerts?alerts+' to review':'Dates in range')+'</summary>'+checks+
+ sub('Calendar days in Bangkok, including holidays. Dates refer to the close, input period or event, reported period and review. A sync does not refresh these dates.')+
+ sub(v.proxy?'Uses a cash-flow proxy, not reported FCFE. See model inputs for adjustments.':'Forecast and discount assumptions are estimates. Source links and age do not certify accuracy.')+
+ (engineData().valuationWarnings?.length?sub('A valuation update was skipped in this report. Check source dates before using the figures.'):'')+'</details>'
+}
+function stockTrend(rows){
+ if(rows.length<2)return sub('Baseline saved. A trend appears after the next change.')
+ const a=rows.slice(0,20).reverse(),values=a.flatMap(r=>[r.price,r.value]),min=Math.min(...values),range=Math.max(...values)-min||1
+ const line=(key,color)=>'<polyline fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" points="'+a.map((r,i)=>(4+i*292/(a.length-1))+','+(78-(r[key]-min)*68/range)).join(' ')+'"/>'
+ return '<svg viewBox="0 0 300 88" role="img" aria-label="Close and base DCF by saved update" style="width:100%;display:block">'+line('price','#2b60ac')+line('value','#08775b')+'</svg><div class="sqRow"><b style="color:#2b60ac">Close</b><b style="color:#08775b">Base DCF</b></div>'+sub('Latest '+a.length+' changes · equal spacing per update · '+esc(a[0].asOf)+' → '+esc(rows[0].asOf))
+}
+function stockPast(v){
+ const list=v.timeline?.prices
+ if(!list?.length)return ''
+ return '<details class="sqPanel"><summary>Valuation history · '+list.length+'</summary>'+stockTrend(list)+sub(esc(v.currency)+' per share · saved base cases only. Sliders stay local.')+
+ list.map((r,j)=>'<details><summary>'+esc(r.asOf)+' · '+esc(r.changes.join(' + ')||'Baseline')+' · '+stockNum(r.value)+'</summary>'+
+ rbLine('Close · '+r.priceDate,stockNum(r.price))+rbLine('Base DCF',stockNum(r.value))+
+ rbLine('Implied · '+v.reverse,r.implied===null?'Out of range':stockNum(r.implied)+'%')+
+ rbLine('Rate / terminal',r.rate+'% / '+r.g+'%')+rbLine('Input date',r.period)+
+ (list[j+1]?rbLine('DCF change',stockNum(r.value-list[j+1].value)):'')+'</details>').join('')+'</details>'
+}
+function thesisPast(sym){
+ const v=data.stockModels?.[sym],a=v?.timeline?.theses
+ if(!a?.length)return ''
+ const labels={state:'Status',thesis:'AI thesis',challenge:'Challenge',trigger:'Review trigger'}
+ return '<details class="sqPanel"><summary>Thesis history · '+esc(sym)+'</summary>'+sub('AI only · last review '+esc(v.reviewed||'—')+' · My View stays on this device.')+
+ a.map((r,i)=>'<details '+(!i?'open':'')+'><summary>'+esc(r.day)+' · '+esc(r.changes.map(k=>labels[k]).join(' / ')||'Baseline')+'</summary>'+
+ Object.keys(labels).filter(k=>!i||!r.changes.length||r.changes.includes(k)).map(k=>(r.changes.includes(k)&&a[i+1]?rbLine('Before · '+labels[k],a[i+1][k]):'')+rbLine((r.changes.includes(k)?'After · ':'')+labels[k],r[k])).join('')+
+ modelSource(r.url,'Evidence')+'</details>').join('')+'</details>'
+}
+
 function stockPanel(earnings){
  const keys=stockModels()
  if(!keys.length)return ''
@@ -1056,8 +1102,8 @@ function stockPanel(earnings){
  sub(v.inputs.book?'Compare reported ROAE with sustainable ROE. Check whether it persists.':'Historical growth vs the base model’s longer-term requirement. This is not an earnings surprise or a consensus comparison.')+
  modelSource(o.ref,'Reported results')+tools(b('go:21','Review DCF →'))
  const other=Object.entries(v.assumptions).filter(([k])=>!['rate','growth','roe','g'].includes(k)).map(([k,x])=>rbLine(k,Array.isArray(x)?x.join(' → ')+'%':x+'%')).join('')
- return '<section class="rbPanel svPanel"><h3>'+(earnings?'Results vs expectations':'Valuation')+' · '+esc(stockKey)+'</h3>'+pick+(earnings?earningsBody:
- sub(esc(v.method))+'<div id="svResult">'+stockOutput(v)+'</div><details><summary>Model inputs & sources</summary>'+sub('Financial inputs · '+esc(v.period)+' · millions, except ratios and per-share data')+Object.entries(v.inputs).map(([k,x])=>rbLine(k,n(x))).join('')+other+sub(esc(v.notes))+[v.quote,...v.refs].map((l,i)=>modelSource(l,i?'Source '+i:'Price history')).join('　')+'</details>'+tools(b('go:22','Compare earnings →')) )+'</section>'
+ return '<section class="rbPanel svPanel"><h3>'+(earnings?'Results vs expectations':'Valuation')+' · '+esc(stockKey)+'</h3>'+pick+stockQuality(v)+(earnings?earningsBody:
+ sub(esc(v.method))+'<div id="svResult">'+stockOutput(v)+'</div>'+stockPast(v)+thesisPast(stockKey)+'<details><summary>Model inputs & sources</summary>'+sub('Financial inputs · '+esc(v.period)+' · millions, except ratios and per-share data')+Object.entries(v.inputs).map(([k,x])=>rbLine(k,n(x))).join('')+other+sub(esc(v.notes))+[v.quote,...v.refs].map((l,i)=>modelSource(l,i?'Source '+i:'Price history')).join('　')+'</details>'+tools(b('go:22','Compare earnings →')) )+'</section>'
 }
 function stockAction(k,j){
  if(k==='svPick'){stockKey=stockModels()[j];stockCase=1}
