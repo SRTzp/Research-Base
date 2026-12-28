@@ -350,6 +350,18 @@ body>.workspaceJump.compact{width:84px;font-size:12px}
 #app .rbPanel .rbLine b{max-width:44%;white-space:normal}
 #app .rbPanel .rbLine span{min-width:0}
 #app .rbPanel .rbLine{align-items:flex-start;line-height:1.55}
+.svPanel{min-width:0;overflow-wrap:anywhere}
+.svPanel .svTick,.svPanel .svCases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+.svPanel button{min-width:0;min-height:40px;border-radius:12px;font-size:14px;padding:6px 2px;background:#e7edf5;color:#223e61;font-weight:600}
+.svPanel button[aria-pressed=true]{background:#173959;color:white}
+.svPanel button strong,.svPanel button small{display:block;line-height:1.6;color:inherit}
+.svPanel button strong{font-size:16px}
+.svHero{background:linear-gradient(115deg,#112b49,#125d6b);color:white;border-radius:17px;padding:16px;margin:12px 0;font-variant-numeric:tabular-nums}
+.svHero small{color:#daeff4}.svHero strong{font-size:29px}.svPanel details{padding:10px 0;border-bottom:1px solid #e1e7ef}
+.svPanel summary,.svPanel a{color:#14578b;cursor:pointer;font-weight:600}
+.svPanel label{display:block;margin:12px 0}.svPanel input[type=range]{display:block;accent-color:#125d6b;width:100%;padding:0;height:32px}
+.svPanel h3{margin-top:12px}.svPanel .tools button{padding:9px 12px}
+@media(min-width:900px){.svPanel .svTick{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 <button id="switch" aria-label="สลับแอป" aria-controls="chooser" aria-expanded="false"><i></i></button>
 <div id="curtain" hidden></div>
@@ -974,14 +986,106 @@ function output(){
 }
 
 
+function valueCase(v,params={}){
+ const a={...v.assumptions,...params},i=v.inputs,r=a.rate/100,g=a.g/100,h=a.growth/100,cf=[]
+ if(!(r>g&&r>0&&g>=0))throw Error('Discount rate must exceed terminal growth')
+ let bridge=0,terminal
+ if(i.sales9m){
+  bridge=(i.cashAndListed-i.debt)/i.shares
+  for(let y=1;y<=5;y++)cf.push(i.sales9m*4/3*(1+h)**y*a.margins[y-1]/100/i.shares)
+ }else if(i.book){
+  let b=i.book/(i.issued-i.treasury),roe=a.roe/100
+  if(roe<=g)throw Error('ROE must exceed terminal growth')
+  for(let y=1;y<=5;y++){const profit=b*roe;cf.push(profit*a.payout/100);b+=profit*(1-a.payout/100)}
+  terminal=b*(roe-g)
+ }else if(i.fy27FCF){
+  for(let y=1;y<=5;y++)cf.push(i.fy27FCF*(a.conversion/100)*(1+h)**(y-1)/((i.q3Shares+i.dealShares)*(1+a.dilution/100)**y))
+ }else{
+  let base=i.adj9m?i.adj9m+i.adjQ3:(i.low+i.high)/2
+  for(let y=1;y<=5;y++)cf.push(base*a.conversion/100*(1+h)**y/i.shares)
+ }
+ const pv=cf.reduce((s,x,j)=>s+x/(1+r)**(j+1),0)
+ const tv=(terminal??cf[4]*(1+g))/(r-g)/(1+r)**5
+ return {cf,pv,tv,bridge,value:pv+tv+bridge}
+}
+function valuationResult(v){
+ const a=v.assumptions,key=v.inputs.book?'roe':'growth'
+ const at=x=>valueCase(v,{[key]:x}).value
+ let l=key==='roe'?a.g+.001:-60,u=key==='roe'?60:150
+ const inside=at(l)<=v.price&&v.price<=at(u)
+ if(inside)for(let n=0;n<70;n++){let m=(l+u)/2;if(at(m)<v.price)l=m;else u=m}
+ const base=valueCase(v)
+ return {...base,impliedPct:inside?(l+u)/2:null,ratePlus1:valueCase(v,{rate:a.rate+1}).value,rateMinus1:valueCase(v,{rate:a.rate-1}).value}
+}
+let stockKey='',stockCase=1,stockChanges={}
+const stockNum=x=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'
+function stockModels(){
+ const list=data?.stockModels||{}
+ return Object.keys(list).filter(s=>/^(US|TH):[A-Z0-9.]+$/.test(s)&&list[s]?.assumptions&&list[s]?.observation&&Number.isFinite(list[s]?.value))
+}
+function modelSource(link,label){
+ return /^https:\/\//.test(link)?'<a rel="noopener noreferrer" target="_blank" href="'+esc(link)+'">'+esc(label)+' ↗</a>':''
+}
+function stockOutput(v){
+ const n=stockNum,key=v.inputs.book?'roe':'growth',a=v.assumptions
+ const cases=[-1,0,1].map(i=>({...a,[key]:a[key]+i*v.spread,rate:a.rate-i}))
+ const params={...cases[stockCase],...stockChanges}
+ const f=valuationResult({...v,assumptions:params})
+ const hurdle=f.impliedPct,delta=(f.value/v.price-1)*100
+ const gap=hurdle===null?'Outside model range':n(Math.abs(hurdle-params[key]))+' pp '+(hurdle>params[key]?'above':'below')+' this case'
+ return '<div class="svHero"><small>'+esc(v.currency)+' · DCF / share</small><div><strong>'+n(f.value)+'</strong>　'+(delta>0?'+':'')+n(delta)+'% vs close</div><small>Close '+n(v.price)+' · '+esc(v.priceDate)+'</small></div>'+
+ '<div class="svCases">'+cases.map((x,i)=>b('svCase:'+i,['Bear','Base','Bull'][i]+'<strong>'+n(valueCase(v,x).value)+'</strong><small>'+n(x[key])+'%</small>','',stockCase===i&&!Object.keys(stockChanges).length)).join('')+'</div>'+
+ sub('Cases vary '+esc(v.reverse)+' by ±'+v.spread+' pp and discount rate by ∓1 pp.')+
+ '<h3>Reverse DCF</h3>'+rbLine(esc(v.reverse),hurdle===null?'Out of range':n(hurdle)+'%')+
+ sub('At a '+n(params.rate)+'% discount rate, the close implies '+(hurdle===null?gap:n(hurdle)+'% · '+gap)+'.')+
+ '<details class="svEdit"><summary>Adjust assumptions'+(Object.keys(stockChanges).length?' · Custom':'')+'</summary>'+
+ [[key,v.inputs.book?'ROE':'Growth',v.inputs.book?5:-10,v.inputs.book?30:65],['rate',v.inputs.book||!v.inputs.sales9m?'Cost of equity':'WACC',6,20],['g','Terminal growth',0,4]].map(([k,t,lo,hi])=>'<label>'+t+' · <output>'+n(params[k])+'%</output><input type="range" aria-label="'+t+'" data-sv="'+k+'" step="0.01" min="'+lo+'" max="'+hi+'" value="'+params[k]+'"></label>').join('')+
+ b('svCase:1','Reset to base')+sub('Temporary changes only. Selecting another case or ticker resets the sliders.')+'</details>'+
+ '<details><summary>Cash flows & sensitivity</summary>'+rbLine('Year 1 → 5 per share',f.cf.map(n).join(' · '))+rbLine('PV · years 1–5',n(f.pv))+rbLine('PV · terminal',n(f.tv))+rbLine('Net assets / share',n(f.bridge))+rbLine('Rate +1 / −1 pp',n(f.ratePlus1)+' / '+n(f.rateMinus1))+sub('Terminal growth '+n(params.g)+'% · Other assumptions fixed when solving for the implied rate.')+'</details>'
+}
+function stockPanel(earnings){
+ const keys=stockModels()
+ if(!keys.length)return ''
+ if(!keys.includes(stockKey)){stockKey=keys.includes(activeSymbol())?activeSymbol():keys[0];stockCase=1;stockChanges={}}
+ const v=data.stockModels[stockKey],o=v.observation,n=stockNum
+ const pick='<div class="svTick">'+keys.map((s,i)=>b('svPick:'+i,esc(s.split(':')[1]),'',s===stockKey)).join('')+'</div>'
+ const gap=v.gapPP
+ const earningsBody='<h3>'+esc(o.period)+' · '+esc(o.label)+'</h3>'+rbLine('Reported',n(o.actual)+'%')+rbLine(v.reverse,n(v.impliedPct)+(v.impliedPct===null?'':'%'))+rbLine('Reported − implied',gap===null?'—':(gap>0?'+':'')+n(gap)+' pp')+
+ sub('Period ended '+esc(o.end)+' · Close '+n(v.price)+' '+esc(v.currency)+' on '+esc(v.priceDate))+
+ (Number.isFinite(o.priorHurdle)?rbLine('Prior hurdle · '+esc(o.priorClose),n(o.priorHurdle)+'%'):'')+
+ sub(v.inputs.book?'Compare reported ROAE with sustainable ROE. Check whether it persists.':'Historical growth vs the base model’s longer-term requirement. This is not an earnings surprise or a consensus comparison.')+
+ modelSource(o.ref,'Reported results')+tools(b('go:21','Review DCF →'))
+ const other=Object.entries(v.assumptions).filter(([k])=>!['rate','growth','roe','g'].includes(k)).map(([k,x])=>rbLine(k,Array.isArray(x)?x.join(' → ')+'%':x+'%')).join('')
+ return '<section class="rbPanel svPanel"><h3>'+(earnings?'Results vs expectations':'Valuation')+' · '+esc(stockKey)+'</h3>'+pick+(earnings?earningsBody:
+ sub(esc(v.method))+'<div id="svResult">'+stockOutput(v)+'</div><details><summary>Model inputs & sources</summary>'+sub('Financial inputs · '+esc(v.period)+' · millions, except ratios and per-share data')+Object.entries(v.inputs).map(([k,x])=>rbLine(k,n(x))).join('')+other+sub(esc(v.notes))+[v.quote,...v.refs].map((l,i)=>modelSource(l,i?'Source '+i:'Price history')).join('　')+'</details>'+tools(b('go:22','Compare earnings →')) )+'</section>'
+}
+function stockAction(k,j){
+ if(k==='svPick'){stockKey=stockModels()[j];stockCase=1}
+ else if(k==='svCase')stockCase=j
+ else return false
+ stockChanges={}
+ if(k==='svCase')$('#svResult').innerHTML=stockOutput(data.stockModels[stockKey])
+ else render(false)
+ return true
+}
+function stockInput(x){
+ stockChanges[x.dataset.sv]=+x.value
+ const target=$('#svResult'),temp=document.createElement('div')
+ temp.innerHTML=stockOutput(data.stockModels[stockKey])
+ const before=target.querySelector('.svEdit'),after=temp.querySelector('.svEdit')
+ before.querySelectorAll('output').forEach((o,i)=>o.textContent=after.querySelectorAll('output')[i].textContent)
+ before.querySelector('summary').textContent=after.querySelector('summary').textContent
+ for(let i=0;i<temp.children.length;i++)if(temp.children[i]!==after)target.children[i].replaceWith(temp.children[i].cloneNode(true))
+}
+
 function specific(){
  const k=current()
  archiveInsights()
  if(k==='01')return autoFeed()+strip('ai',cur().conclusion)+strip('watch',cur().watch)
  if(k==='40')return calendarRows().length?eventPanel():eventPanel()+strip('watch',cur().watch)
  if(k==='42')return engineMemory()+quickReview()+memory()+strip('ai',cur().conclusion)+strip('watch',cur().watch)
- if(k==='21')return valuationUI()
- let body=report()
+ if(k==='21')return stockModels().length?stockPanel(false)+'<details class="rbPanel"><summary>Manual calculator · separate inputs</summary>'+valuationUI()+'</details>':valuationUI()
+ let body=k==='22'&&stockModels().length?stockPanel(true)+'<h3>Daily report · '+esc(activeSymbol()||'Stocks')+'</h3>'+report():report()
  if(k==='00')body+=section('Across markets',pages.slice(1).map((n,i)=>row('go:'+(i+1)+'0',esc(data[n].title),n)).join(''))
  if(['00','02','10','11','20','22','31','32'].includes(k))body+=previousNote()
  if(['02','20','31','32'].includes(k)&&local.history.some(h=>h.date<data.date&&h.date!==(data.previous?.date||local.history.find(y=>y.date<data.date)?.date)))body+=section('Timeline · ในเครื่องนี้',local.history.filter(h=>h.date<data.date&&h.date!==(data.previous?.date||local.history.find(y=>y.date<data.date)?.date)).map(h=>detail(esc(h.date+' · '+h.pages[page].title),esc(h.pages[page].conclusion))).join(''))
@@ -1020,6 +1124,7 @@ function action(id){
  if(k==='tab'||k==='page'){if(!data)return;route=-1;return go(k==='tab'?page+v:v+tabs[j])}
  if(!data)return toast('ยังไม่มีฉบับที่อ่านได้')
  const s=cur()
+ if(stockAction(k,j))return
  if(engineAction(k,v,j))return
  if(k==='start')return startPath(j)
  if(k==='prev'||k==='next')return moveStep(k==='next'?1:-1)
@@ -1093,6 +1198,7 @@ function action(id){
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)action(el.dataset.a);else if(e.target===modal)close()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!paper.open&&!modal.hidden){e.preventDefault();if(!e.repeat)backSheet()}})
 main.oninput=e=>{
+ if(e.target.dataset.sv)return stockInput(e.target)
  const x=e.target,k=x.dataset.k;if(x.tagName==='INPUT')x.dataset.draft='1'
  if(/^(rating|weight)/.test(x.id)){const isRating=x.id.startsWith('rating');(isRating?rating:weights)[Number(x.id.slice(-1))]=x.value===''?null:x.valueAsNumber;$('#score').replaceChildren();return}
  if(k){inputs[k]=+x.value;$('#v'+k).textContent=x.value+(k==='pe'?'':'%')}
@@ -1404,7 +1510,7 @@ function arrangeReport(){
  }
  // Only numbers already validated by the report's Model parser, never preview data.
  const v=autoData?.value
- if(page===2 && v?.sym){
+ if(page===2 && v?.sym && !(stockModels().length&&['21','22'].includes(current()))){
   const rows=[['Price',v.price],['EPS',v.eps],['FCFE / share',v.fcf]].filter(([,n])=>Number.isFinite(n))
   if(rows.length){
    const panel=document.createElement('section')
