@@ -544,6 +544,21 @@ body>.workspaceJump.compact{width:84px;font-size:12px}
  #app[data-topic] .tabs{gap:5px}
 }
 }
+
+/* Desktop finish */
+@media (min-width:960px) and (pointer:fine){
+html body #app{background-color:#f1f4f9!important}
+html body #app>header{background:linear-gradient(180deg,#fff,#fafdff)!important;box-shadow:0 1px 0 #132e5008,0 4px 16px #142e5006!important;border-color:#dce4ee!important}
+html body #app>header footer button[aria-pressed=true]{background:linear-gradient(180deg,transparent 3%,#e0f2f3 100%)!important;color:#095864!important;border-bottom-color:#11717a!important}
+html body #app .lane :is(section,.unit,.rbPast,.trailcards,.trailitem,.purpose,.strip,.rbPanel){border-color:#dce5f0!important;box-shadow:0 1px 2px #0a244409,0 6px 18px #102c5009!important;border-radius:17px!important}
+html body #app .lane .trailitem{box-shadow:none!important;border-radius:0!important}
+html body #app .lane .cover,html body #app .svHero{background:radial-gradient(ellipse at 88% -15%,#ffffff1f,transparent 52%),linear-gradient(112deg,#112b4a,#154668 58%,#15616b)!important;box-shadow:inset 0 1px 0 #ffffff24,0 6px 16px #102b5016!important;border-radius:18px!important}
+html body #app .lane .strip.ai{background:linear-gradient(112deg,#e3edfc,#edf4ff)!important;color:#153e6c!important;box-shadow:inset 0 0 0 1px #cfdef1,0 4px 14px #12345306!important}
+html body #app .strip.ai i{background:#1d4a77!important}
+html body #app .lane .strip.watch{background:linear-gradient(112deg,#fff3e1,#fff8eb)!important;box-shadow:inset 0 0 0 1px #f0debf!important}
+html body #app .headline .tabs,html body #app .opts{background:#e5ecf4!important;box-shadow:inset 0 0 0 1px #162e4908!important}
+html body #app .headline .tabs [aria-pressed=true],html body #app .opts [aria-pressed=true]{background:white!important;box-shadow:0 2px 5px #1634521c!important}
+}
 </style>
 <button id="switch" aria-label="สลับแอป" aria-controls="chooser" aria-expanded="false"><i></i></button>
 <div id="curtain" hidden></div>
