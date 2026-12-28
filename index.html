@@ -632,10 +632,14 @@ async function device(op,value){
  q.onupgradeneeded=()=>q.result.createObjectStore('keys')
  q.onerror=()=>reject(q.error)
  q.onsuccess=()=>{
- const db=q.result,tx=db.transaction('keys',op==='get'?'readonly':'readwrite'),obj=tx.objectStore('keys')
- const r=op==='put'?obj.put(value,'report'):obj[op]('report')
- tx.oncomplete=()=>{db.close();resolve(r.result)}
- tx.onabort=()=>{db.close();reject(tx.error)}
+ const db=q.result
+ try{
+  const tx=db.transaction('keys',op==='get'?'readonly':'readwrite')
+  const obj=tx.objectStore('keys')
+  const r=op==='put'?obj.put(value,'report'):obj[op]('report')
+  tx.oncomplete=()=>{db.close();resolve(r.result)}
+  tx.onabort=()=>{db.close();reject(tx.error)}
+ }catch(error){db.close();reject(error)}
  }
  })
 }
@@ -647,18 +651,21 @@ async function fetchPrivate(candidate){
  if(!res.ok)throw Error('network')
  const report=await openReport(await res.json(),key)
  if(data&&report.saved<data.saved)throw Error('old')
- needsPair=false
  return {...report,scope:'research-ios-v1'}
 }
 async function pairNow(){
  const input=$('#secret')
+ if(!input||loading)return
+ loading=true
  try{
  const raw=input.value.trim();input.value=''
  const key=await importKey(raw,'decrypt')
- await fetchPrivate(key)
+ const report=await fetchPrivate(key)
+ if(report.fallback)throw Error('invalid report')
  await device('put',key)
- await sync()
+ acceptReport(report,false)
  }catch{toast('ตรวจรหัสหรือการเชื่อมต่อแล้วลองอีกครั้ง')}
+ finally{loading=false}
 }
 
 
@@ -827,7 +834,16 @@ async function sync(manual=false){
  loading=true
  try{
  const d=await fetchPrivate()
+ acceptReport(d,manual)
+ }catch{issue='โหลดไม่สำเร็จ · '+(data?'แสดงฉบับ '+data.date:'ตรวจการจับคู่หรือรอรายงาน')
+ if(data&&$('#state')){$('#state').textContent=issue;return}
+ render(false)}
+ finally{loading=false}
+}
+// Pairing has already authenticated and decrypted this same report.
+function acceptReport(d,manual){
  if(!d||d.fallback||!d.saved)throw Error()
+ needsPair=false
  if(data?.saved===d.saved){
  issue='';const label=document.querySelector('#state')
  if(label?.dataset.stamp){const today=new Date(Date.now()+25200000).toISOString().slice(0,10);label.textContent=today===data.date?label.dataset.stamp:'ฉบับล่าสุด '+data.date}
@@ -841,9 +857,6 @@ async function sync(manual=false){
  setDefaults()
  }
  issue=''
-  }catch{issue='โหลดไม่สำเร็จ · '+(data?'แสดงฉบับ '+data.date:'ตรวจการจับคู่หรือรอรายงาน')
- if(data&&$('#state')){$('#state').textContent=issue;return}}
- finally{loading=false}
  render(false)
 }
 const nextActions=[
