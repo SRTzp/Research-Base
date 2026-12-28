@@ -530,7 +530,7 @@ const questions=['เมื่อคืนมีอะไรเปลี่ย�
 const lessons=questions.map(q=>[q]),valuation=[['กำไรที่คาดไว้รองรับราคาไหม?'],['กระแสเงินสดรองรับราคาไหม?'],['ต้องโตปีละเท่าไรจึงคุ้มราคา?']]
 const tags=['Morning Overnight Change','', 'Weekly Baseline Monthly','Global Growth Inflation Liquidity Policy','Flow Divergence Risk','Scenario Expectations History','Thesis Business Bull Bear Supply','Forecast Peers','Earnings Guidance Call','Following CEO Fed','Views Disagreement','Holdings','Event Asset Impact Second','Ideas Blind',''].map(x=>x.split(' ').filter(Boolean))
 let data,local={},cacheKey,issue='',loading=false,inputs={},rating=[null,null,null],weights=[40,35,25]
-const idx=()=>page*3+tabs[page],cur=()=>data[pages[page]],parts=s=>Object.fromEntries([...s.facts.matchAll(/^\s*\[([a-zA-Z]+)\]\s*([^\n]*)/gm)].map(x=>[x[1],x[2].trim()])),plain=s=>s.facts.replace(/^\[Model\].*$/gmi,'').replace(/^\[([A-Za-z]+)\]\s*/gm,'$1 · ').trim()
+const idx=()=>page*3+tabs[page],cur=()=>data[pages[page]],parts=s=>Object.fromEntries([...s.facts.matchAll(/^\s*\[([a-zA-Z]+)\]\s*([^\n]*)/gm)].map(x=>[x[1],x[2].trim()])),plain=s=>s.facts.replace(/^\[(?:Model|FlowData)\].*$/gmi,'').replace(/^\[([A-Za-z]+)\]\s*/gm,'$1 · ').trim()
 const getData=()=>parts(cur()),sources=s=>[...new Set(s.source.trim().split(/\s+/))].map((url,i)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(i+1)+'. '+esc(new URL(url).hostname)+' ↗</a>').join('')
 const persist=()=>{try{localStorage.setItem(cacheKey,JSON.stringify(local));return true}catch{toast('บันทึกในเครื่องไม่ได้');return false}}
 
@@ -701,10 +701,41 @@ function regimePanel(){
  '<div class="rbScale">'+['Risk Off','Mixed','Risk On'].map((x,i)=>'<span class="'+(i===state?'rbActive rbTone'+i:'')+'">'+(state===i?'● ':'')+x+'</span>').join('')+'</div>'+sub('ตามข้อสรุปในรายงาน · '+esc(data.date)))+
  tools(chip('inspect:ai','เหตุผล'),chip('go:11','ตรวจ Flow'),chip('go:12','ดูกรณีอื่น')))
 }
+function validDay(s){
+ return /^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s
+}
+function flowRecords(raw,day,refs){
+ const rows=[],seen=new Set()
+ if(!raw||raw==='NA')return rows
+ for(const line of raw.split(';')){
+  const fields=line.trim().split('|').map(x=>x.trim())
+  const [name,start,end,days,amount,ccy,kind,ref]=fields
+  const key=[name,start,end].join('/')
+  if(fields.length!==8||!['US Equity','SET','BTC ETF','Gold ETF'].includes(name)||
+    !validDay(start)||!validDay(end)||start>end||end>day||
+    !/^[1-9]\d*$/.test(days)||+days>1+(Date.parse(end)-Date.parse(start))/86400000||
+    !/^[+-]?\d+(\.\d+)?$/.test(amount)||!Number.isFinite(+amount)||
+    ccy!==(name==='SET'?'THB':'USD')||!['actual','estimate'].includes(kind)||
+    !/^#[1-9]\d*$/.test(ref)||!refs[Number(ref.slice(1))-1]||seen.has(key))throw Error('Invalid FlowData '+(rows.length+1))
+  seen.add(key)
+  rows.push({name,period:start+(start===end?'':' – '+end)+' · '+days+' วันทำการ',value:Number(amount),ccy,kind,ref})
+ }
+ return rows
+}
+function oldSetRow(part,asOf){
+ const m=part.trim().match(/^SET foreign net วันที่ (\d{1,2}) (\S+) (?:หนึ่ง|1)วันทำการ ([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?) ล้านบาท$/)
+ if(!m)return null
+ const month='ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ').indexOf(m[2])+1
+ if(!month||month!==Number(asOf.slice(5,7)))return null
+ const day=asOf.slice(0,8)+m[1].padStart(2,'0')
+ if(!validDay(day)||day>asOf)return null
+ return {name:'SET ต่างชาติ',period:day+' · 1 วันทำการ',ccy:'THB',kind:'legacy',value:Number(m[3].replaceAll(',',''))}
+}
 function parseFlows(raw,asOf){
  // Accept explicit net flows only. Never plot price proxies or compare unlike periods.
  const rows=[],valid=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s&&s<=asOf
  for(const part of raw.split(/[;；\n]/)){
+  const old=oldSetRow(part,asOf);if(old){rows.push(old);continue}
   if(/proxy|ประมาณ|คาด|ไม่พบ|ไม่มี|อาจ|ยังไม่|estimated/i.test(part))continue
   const name=part.match(/^\s*(US Equity|US equities|US ETF|US|SET|BTC ETF|Bitcoin ETF|Gold ETF|กองทุนทอง|หุ้นสหรัฐ|หุ้นไทย)\s*[:· ]/i)
   const dates=part.match(/\d{4}-\d\d-\d\d/g)||[]
@@ -725,8 +756,11 @@ function parseFlows(raw,asOf){
 function flowView(){
  const raw=parts(data.Macro).Flow||''
  const groups=new Map()
- for(const r of parseFlows(raw,data.date)){
-  const key=r.period+' · ล้าน '+r.ccy
+ const structured=parts(data.Macro).FlowData
+ let amounts=[]
+ try{amounts=structured?flowRecords(structured,data.date,data.Macro.source.trim().split(/\s+/)):parseFlows(raw,data.date)}catch{}
+ for(const r of amounts){
+  const key=r.period+' · ล้าน '+r.ccy+(r.kind==='estimate'?' · ประมาณการ':r.kind==='actual'?' · ยอดรายงาน':' · ข้อมูลเดิม ยังไม่ยืนยันต้นทาง')
   if(!groups.has(key))groups.set(key,[])
   groups.get(key).push(r)
  }
@@ -734,7 +768,7 @@ function flowView(){
   const max=Math.max(...rows.map(r=>Math.abs(r.value)))||1
   return '<div class="rbSeries">'+sub(esc(label))+rows.map(r=>{
    const width=Math.abs(r.value)/max*50
-   return '<div class="rbAmount"><b>'+esc(r.name)+'</b><span>'+r.value.toLocaleString('en-US',{signDisplay:'exceptZero',maximumFractionDigits:6})+'</span></div><div class="rbAxis"><i style="left:'+(r.value<0?50-width:50)+'%;width:'+width+'%;background:'+(r.value<0?'#b64d39':'#087665')+'"></i></div>'
+   return '<div class="rbAmount"><b>'+esc(r.name+(r.ref?' · '+r.ref:''))+'</b><span>'+r.value.toLocaleString('en-US',{signDisplay:'exceptZero',maximumFractionDigits:6})+'</span></div><div class="rbAxis"><i style="left:'+(r.value<0?50-width:50)+'%;width:'+width+'%;background:'+(r.value<0?'#b64d39':'#087665')+'"></i></div>'
   }).join('')+'</div>'
  }).join('')
  return rbCard('Net fund flow',(body?body+sub('แยกสเกลตามช่วงเวลาและสกุลเงิน · เฉพาะยอดสุทธิที่อ่านได้ชัดเจน'):sub('ยังแยกยอดสุทธิที่มีวันที่และหน่วยครบไม่ได้ จึงงดกราฟรอบนี้'))+
@@ -1100,7 +1134,8 @@ const nameOf=k=>labels[k]||(/^Feed[A-Z]+$/.test(k)?'ข่าวรายตั�
 const part=(k,v)=>({k,v})
 function entries(i){
  const s=data[pages[i]],map=parts(s)
- const list=Object.entries(map).filter(([k,v])=>k!=='Model'&&!(k==='Plan'&&map.Baseline)&&v).map(([k,v])=>part(k,v))
+ if(map.Baseline)map.Baseline=map.Baseline.replace(/\s*\([^()]*·\s*;[^()]*·\s*\)$/,'')
+ const list=Object.entries(map).filter(([k,v])=>k!=='Model'&&k!=='FlowData'&&!(k==='Plan'&&map.Baseline)&&v).map(([k,v])=>part(k,v))
  const order=tags.slice(i*3,i*3+3).flat()
  const rank=x=>order.includes(x.k)?order.indexOf(x.k):order.length
  list.sort((a,b)=>rank(a)-rank(b))
