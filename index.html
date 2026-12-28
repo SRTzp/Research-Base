@@ -1,4 +1,7 @@
-<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Investment OS</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; connect-src https://rb-delivery-7hf42.srtp.chatgpt.site; style-src &apos;unsafe-inline&apos;; script-src &apos;unsafe-inline&apos;; frame-src https://srtzp.github.io; base-uri &apos;none&apos;; form-action &apos;none&apos;">
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Investment OS</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src &apos;self&apos;; connect-src https://rb-delivery-7hf42.srtp.chatgpt.site; style-src &apos;unsafe-inline&apos;; script-src &apos;unsafe-inline&apos;; frame-src https://srtzp.github.io; base-uri &apos;none&apos;; form-action &apos;none&apos;">
+<meta name="apple-mobile-web-app-title" content="Invest OS">
+<link rel="apple-touch-icon" sizes="180x180" href="./layers-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./layers-32.png">
 <style>
 *{box-sizing:border-box}body{--g:#05695d;--ink:#14263f;--sub:#576b81;--line:#e1e9ef;--mint:#e3f5ee;--red:#a64529;margin:0;color:var(--ink);font:14px/1.52 -apple-system,BlinkMacSystemFont,"Thonburi",Arial,sans-serif;background:#e7eff3;font-variant-numeric:tabular-nums}
 #app{background:linear-gradient(145deg,#e3f4f0,#eef3f8 50%);max-width:490px;height:100dvh;margin:auto;position:relative;display:flex;flex-direction:column;overflow:hidden}
@@ -120,7 +123,6 @@ header{padding:6px 15px 9px}
 .strip>span:nth-child(2),.trailitem>span:nth-child(2){flex:1;min-width:0}
 .snip{font-size:15px;color:#1b2c43;margin-top:4px;overflow-wrap:anywhere;line-height:1.57;font-weight:400}
 .chev{font-size:21px}
-.strip.watch{background:#fff1d4;color:#884b05}
 .watch i{background:#b56008}
 .group{color:#475873;margin:18px 1px 10px;font-size:12px}
 .matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -424,9 +426,6 @@ body>.workspaceJump.compact{width:84px;font-size:12px}
 #app .tabs{margin-inline:15px}
 #app header{padding-inline:16px}
 #app .cover,#app .svHero{background:linear-gradient(118deg,#102c4c,#195579)}
-#app .strip.ai{background:#e4eefb;color:#163e68}
-#app .strip.ai i,#app .strip.watch i{background:#1b4a76;color:white}
-#app .strip.watch{background:#eaf1f7;color:#264b6a}
 #app :is(.unit,.unit.c2,.unit.c3,.unit.up,.unit.down){--mark:#21476c;--lightmark:#e5effa}
 #app .rbLink strong,#app .rbPast summary,#app .group{color:#163857}
 #app .rbLink span,#app .snip{font-weight:400;line-height:1.58}
@@ -483,7 +482,7 @@ body>.workspaceJump.compact{width:84px;font-size:12px}
 #app[data-topic] .strip .snip{margin-top:3px;font-size:14px;line-height:1.52;-webkit-line-clamp:3}
 #app[data-topic] .strip.ai .snip{-webkit-line-clamp:3}
 #app[data-topic] .strip strong{font-size:14px;letter-spacing:-.1px}
-#app[data-topic] .strip.ai{background:linear-gradient(115deg,#e1edfc,#e8f1fe);border:1px solid #d6e5f7}
+#app[data-topic] .strip.ai{border:1px solid var(--strip-edge)}
 #app[data-topic] .rbPanel,#app[data-topic] .trailitem,#app[data-topic] .unit,#app[data-topic] section{border-radius:20px;box-shadow:0 3px 10px #142e4906;border:1px solid #e0e8f0}
 #app[data-topic] .rbPanel{padding:14px 15px;margin:12px 0}
 #app[data-topic] .rbPanel h3{margin:0 0 7px;line-height:1.4;font-size:16px;letter-spacing:-.12px}
@@ -553,9 +552,6 @@ html body #app>header footer button[aria-pressed=true]{background:linear-gradien
 html body #app .lane :is(section,.unit,.rbPast,.trailcards,.trailitem,.purpose,.strip,.rbPanel){border-color:#dce5f0!important;box-shadow:0 1px 2px #0a244409,0 6px 18px #102c5009!important;border-radius:17px!important}
 html body #app .lane .trailitem{box-shadow:none!important;border-radius:0!important}
 html body #app .lane .cover,html body #app .svHero{background:radial-gradient(ellipse at 88% -15%,#ffffff1f,transparent 52%),linear-gradient(112deg,#112b4a,#154668 58%,#15616b)!important;box-shadow:inset 0 1px 0 #ffffff24,0 6px 16px #102b5016!important;border-radius:18px!important}
-html body #app .lane .strip.ai{background:linear-gradient(112deg,#e3edfc,#edf4ff)!important;color:#153e6c!important;box-shadow:inset 0 0 0 1px #cfdef1,0 4px 14px #12345306!important}
-html body #app .strip.ai i{background:#1d4a77!important}
-html body #app .lane .strip.watch{background:linear-gradient(112deg,#fff3e1,#fff8eb)!important;box-shadow:inset 0 0 0 1px #f0debf!important}
 html body #app .headline .tabs,html body #app .opts{background:#e5ecf4!important;box-shadow:inset 0 0 0 1px #162e4908!important}
 html body #app .headline .tabs [aria-pressed=true],html body #app .opts [aria-pressed=true]{background:white!important;box-shadow:0 2px 5px #1634521c!important}
 }
@@ -577,9 +573,17 @@ html body #app {
  & .lane .snip,.lane .strip strong{font-size:15px;line-height:1.55}
  & .lane .rbPanel .rbLink{padding-block:10px;line-height:1.55}
  & .lane .unit{min-height:98px}
- & .lane .strip.ai{background:#fff!important;border:1px solid #cee0f6!important;border-left:3px solid #427bb5!important}
- & .lane .strip.watch{background:#fff!important;border:1px solid #eddfc9!important;border-left:3px solid #d79536!important}
 }
+}
+/* Shared Research accents. Preserve the existing box dimensions on touch screens. */
+#app .strip.ai{--strip-bg:#f3efff;--strip-edge:#ded5f9;--strip-accent:#7354c5;--strip-ink:#503597}
+#app .strip.watch{--strip-bg:#fff8ed;--strip-edge:#eddfc9;--strip-accent:#c77718;--strip-ink:#91490a}
+#app .strip:is(.ai,.watch){background:var(--strip-bg);color:var(--strip-ink);box-shadow:inset 3px 0 var(--strip-accent),inset 0 0 0 1px var(--strip-edge)}
+#app .strip:is(.ai,.watch) i{background:var(--strip-accent)}
+#app .strip:is(.ai,.watch) strong{color:var(--strip-ink)}
+#app .strip:is(.ai,.watch) .snip{color:#1d304b}
+@media (min-width:960px) and (pointer:fine){
+ html body #app .gridMac .lane .strip:is(.ai,.watch){border:1px solid var(--strip-edge)!important;border-left:3px solid var(--strip-accent)!important}
 }
 </style>
 <button id="switch" aria-label="สลับแอป" aria-controls="chooser" aria-expanded="false"><i></i></button>
