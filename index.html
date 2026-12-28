@@ -345,6 +345,11 @@ body>.workspaceJump.compact{width:84px;font-size:12px}
 #app .rbPanel .rbScale span{white-space:nowrap}
 #app .rbGrid td{word-break:break-word}
 #app .rbGrid table{font-variant-numeric:tabular-nums}
+#app .rbPanel details:not(.rbPast){padding:10px 0;border-top:1px solid #e1e9ef;line-height:1.6}
+#app .rbPanel summary{cursor:pointer;color:#1c4968;font-size:15px}
+#app .rbPanel .rbLine b{max-width:44%;white-space:normal}
+#app .rbPanel .rbLine span{min-width:0}
+#app .rbPanel .rbLine{align-items:flex-start;line-height:1.55}
 </style>
 <button id="switch" aria-label="สลับแอป" aria-controls="chooser" aria-expanded="false"><i></i></button>
 <div id="curtain" hidden></div>
@@ -441,12 +446,12 @@ const hints=[
 ['เลือกกรอบคิดของนักลงทุนที่อยากศึกษา','จดเหตุผลสำคัญและเงื่อนไขที่ทำให้มุมมองเปลี่ยน','แยกคำสัญญาจากยอดสั่งซื้อที่ยืนยันแล้ว','ติดตามว่าน้ำหนักระหว่างเงินเฟ้อกับการจ้างงานเปลี่ยนไหม'],
 ['เทียบความเห็นเดิมกับล่าสุดเพื่อหาหลักฐานใหม่','หาจุดที่สองฝ่ายตีความต่างกัน แล้วเลือกข้อมูลมาตัดสิน'],
 ['ดูจำนวนหุ้นที่เปลี่ยนระหว่างงวด ระวังความล่าช้าของรายงาน'],
-['เลือกจุดบนแผนที่เพื่อดูว่าข้อมูลไหนยังขาด','ไล่เหตุการณ์ไปยังบริษัทที่รับผลโดยตรง','มองต่ออีกทอด เช่น ต้องใช้ GPU เพิ่มแล้วต้องเพิ่มเครือข่ายไหม'],
-['ค้นหาธุรกิจที่ได้รับผลต่อเนื่องก่อนเก็บเป็นไอเดีย','ตรวจความเสี่ยงร่วมที่ซ่อนอยู่ในหลายบริษัท'],
+['ดูวันประกาศและสถานะก่อนเปรียบเทียบผลจริง','เช็กวันและสถานะอีกครั้งเมื่อถึงกำหนด','แยกผลจริงออกจากตัวเลขที่คาด'],
+['สำรวจการส่งผ่านผลกระทบจากเหตุการณ์','ค้นหาธุรกิจที่ได้รับผลต่อเนื่องก่อนเก็บเป็นไอเดีย','ตรวจความเสี่ยงร่วมที่ซ่อนอยู่ในหลายบริษัท'],
 ['เก็บเหตุผลและสมมติฐานไว้เทียบกับข้อมูลใหม่','เทียบแต่ละเวอร์ชันว่าหลักฐานอะไรทำให้เปลี่ยนใจ','กำหนดผลที่คาด เกณฑ์ตัดสิน และวันตรวจ','นับเฉพาะคำคาดการณ์ที่รู้ผล แล้วหาสาเหตุที่พลาด']]
 function catalog(){sheet('Research · '+count+' ฟังก์ชัน',sub('เลือกหัวข้อแล้วกด Guide · ข้อมูลขึ้นกับหลักฐานในแต่ละวัน')+features.map((groups,i)=>section(pages[i],p(purposes[i][1])+groups.map((g,j)=>row('go:'+i+j,nav[i][j]+'　›　'+(i===2&&j===1?valuation[model][0]:lessons[i*3+j][0]),g.map(n=>n.replace('*','')+' · '+(n.endsWith('*')?'4':'5')+'★').join('<br>'))).join(''))).join(''))}
 const pathsToTake=[
- ['Morning Routine',['00','01','40','20'],['อ่านข่าวหลัก','คัดข่าวที่ติดตาม','ตามผลกระทบ','ทบทวน Thesis']],
+ ['Morning Routine',['00','01','41','20'],['อ่านข่าวหลัก','คัดข่าวที่ติดตาม','ตามผลกระทบ','ทบทวน Thesis']],
  ['Stock Research',['20','22','21','42'],['ตั้งสมมติฐาน','ตรวจงบ','ประเมินราคา','ทบทวนผล']],
  ['Rate Stress Test',['12','21','42'],['เลือกกรณี','ทดสอบมูลค่า','ทบทวนผล']],
  ['Weekly Review',['02','42'],['ทบทวนตลาด','ตรวจสิ่งที่คาดไว้']]]
@@ -482,7 +487,7 @@ function nextStep(){
 }
 const $=q=>document.querySelector(q),main=$('main'),inside=$('#inside'),modal=$('#modal')
 const pages=['Brief','Macro','Stocks','People','Links']
-const nav=[['Morning','My Feed','Weekly'],['Global','Flow','Scenario'],['Thesis','Model','Earnings'],['Following','Views','Holdings'],['Map','Ideas','Memory']]
+const nav=[['Morning','My Feed','Weekly'],['Global','Flow','Scenario'],['Thesis','Model','Earnings'],['Following','Views','Holdings'],['Calendar','Impact','Memory']]
 const paths=['M4 3h16v18H4z M8 8h8M8 12h8M8 16h5','M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M2 12h20M12 2q-9 10 0 20q9-10 0-20','M3 21V3M3 21h18M7 15l5-6 4 3 5-8','M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 7 0 0 1 16 0','M10 14l4-4M9 7l2-2a5 5 0 0 1 7 7l-2 2M15 17l-2 2a5 5 0 0 1-7-7l2-2','M4 5h5l3 2 3-2h5v14h-5l-3 2-3-2H4zM12 7v14','M6 3h12v18l-6-4-6 4z']
 const icon=i=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
 $('#brand').innerHTML=icon(5);$('[data-a=saved]').innerHTML=icon(6)
@@ -498,7 +503,7 @@ const stats=a=>'<div class="stats">'+a.map(([k,v])=>'<div>'+sub(k)+'<b>'+v+'</b>
 const opts=(name,arr,i)=>'<div class="opts">'+arr.map((v,j)=>b(name+':'+j,v,'',j===i)).join('')+'</div>'
 let page=0,tabs=[0,0,0,0,0],filter=0,region=0,scenario=1,stock=0,model=0,person=0,node=0,period=0,compact=true,log=[],saved=new Map(),timer,previous,utterance
 const current=()=>page+''+tabs[page]
-const titles=['Morning Brief','ข่าวของฉัน','Weekly Review','Global Macro','Fund Flow','Macro Scenarios','Equity Thesis','Valuation Model','Earnings Review','Investor Watch','Investor Debate','Disclosures','Connections','Opportunities','Research Memory']
+const titles=['Morning Brief','ข่าวของฉัน','Weekly Review','Global Macro','Fund Flow','Macro Scenarios','Equity Thesis','Valuation Model','Earnings Review','Investor Watch','Investor Debate','Disclosures','Event calendar','Event impact','Research Memory']
 function toast(s){const t=$('#toast');t.hidden=false;t.textContent=s;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2100)}
 function background(value){$("#switch").inert=value;document.querySelectorAll("header,nav,main,footer,.headline").forEach(el=>el.inert=value)}
 const sheetTrail=[]
@@ -521,14 +526,14 @@ const features=[
 [['Global Economic Analysis','Growth & Inflation Model','Global Liquidity','Central Bank Intelligence'],['Fund Flow & Price Signals','Cross-Asset Divergence','Geopolitical Risk'],['Macro Scenario Analysis','Market Expectations','Historical Analogy*']],
 [['Custom Stock Research Model','Thesis Monitoring','Bull vs Bear Debate','Supply Chain Mapping'],['Financial Forecast','DCF / Reverse DCF','Expectation Gap','Competitor Comparison*'],['Earnings Analysis','Management Credibility','Earnings Call Analysis*']],
 [['Legendary Investor Tracking*','Investor Thesis Tracking','CEO & Management Interviews*','Fed & Central Bank Speakers'],['Who Changed Their Mind?','Investor Disagreement*'],['Portfolio Disclosure Tracking*']],
-[['Knowledge Graph','Event → Asset Mapping','Second-order Effects'],['Opportunity Discovery','Blind Spot Detection'],['Research Memory','Thesis Version History','Prediction Tracking','Research Accuracy Review']]]
+[['Event Calendar','Upcoming & Pending','Release Tracking'],['Event → Asset Mapping','Opportunity Discovery','Blind Spot Detection'],['Research Memory','Thesis Version History','Prediction Tracking','Research Accuracy Review']]]
 const count=features.flat(2).length
 const slider=(k,t,min,max,step,v,unit='')=>'<label>'+line('<span>'+t+'</span>','<b id="v'+k+'">'+v+unit+'</b>')+'<input type="range" aria-label="'+t+'" data-k="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></label>'
 function dcf(c,g){let v=0,a=(1+g/100)/(1+c.r/100);for(let k=1;k<=5;k++)v+=c.fcf*a**k;return v+c.fcf*a**5*(100+c.t)/(c.r-c.t)}
 
-const questions=['เมื่อคืนมีอะไรเปลี่ยนไป?','ข่าวไหนกระทบหุ้นที่ติดตาม?','เรื่องไหนต้องตามในสัปดาห์นี้?','เศรษฐกิจกำลังเปลี่ยนไปทางไหน?','มีเงินไหลจริงหรือแค่ราคาขยับ?','ถ้าอัตราคิดลดเปลี่ยน มูลค่าจะเป็นยังไง?','อะไรยืนยันหรือหักล้าง Thesis?','ตลาดตั้งความหวังไว้สูงแค่ไหน?','กำไรเปลี่ยนเพราะอะไร?','ใครให้สัญญาณที่มีผลต่อตลาด?','ใครเปลี่ยนมุมมอง เพราะอะไร?','มีการเปิดเผยพอร์ตงวดใหม่ไหม?','เหตุการณ์นี้ส่งต่อไปยังสินทรัพย์ไหน?','ยังมีผลกระทบอะไรที่มองข้าม?','สิ่งที่เคยคาดไว้ตรงกับผลจริงไหม?']
+const questions=['เมื่อคืนมีอะไรเปลี่ยนไป?','ข่าวไหนกระทบหุ้นที่ติดตาม?','เรื่องไหนต้องตามในสัปดาห์นี้?','เศรษฐกิจกำลังเปลี่ยนไปทางไหน?','มีเงินไหลจริงหรือแค่ราคาขยับ?','ถ้าอัตราคิดลดเปลี่ยน มูลค่าจะเป็นยังไง?','อะไรยืนยันหรือหักล้าง Thesis?','ตลาดตั้งความหวังไว้สูงแค่ไหน?','กำไรเปลี่ยนเพราะอะไร?','ใครให้สัญญาณที่มีผลต่อตลาด?','ใครเปลี่ยนมุมมอง เพราะอะไร?','มีการเปิดเผยพอร์ตงวดใหม่ไหม?','อะไรใกล้ประกาศหรือยังรอผล?','เหตุการณ์นี้ส่งต่อไปยังสินทรัพย์ไหน?','สิ่งที่เคยคาดไว้ตรงกับผลจริงไหม?']
 const lessons=questions.map(q=>[q]),valuation=[['กำไรที่คาดไว้รองรับราคาไหม?'],['กระแสเงินสดรองรับราคาไหม?'],['ต้องโตปีละเท่าไรจึงคุ้มราคา?']]
-const tags=['Morning Overnight Change','', 'Weekly Baseline Monthly','Global Growth Inflation Liquidity Policy','Flow Divergence Risk','Scenario Expectations History','Thesis Business Bull Bear Supply','Forecast Peers','Earnings Guidance Call','Following CEO Fed','Views Disagreement','Holdings','Event Asset Impact Second','Ideas Blind',''].map(x=>x.split(' ').filter(Boolean))
+const tags=['Morning Overnight Change','', 'Weekly Baseline Monthly','Global Growth Inflation Liquidity Policy','Flow Divergence Risk','Scenario Expectations History','Thesis Business Bull Bear Supply','Forecast Peers','Earnings Guidance Call','Following CEO Fed','Views Disagreement','Holdings','','Event Asset Impact Second Ideas Blind',''].map(x=>x.split(' ').filter(Boolean))
 let data,local={},cacheKey,issue='',loading=false,inputs={},rating=[null,null,null],weights=[40,35,25]
 const idx=()=>page*3+tabs[page],cur=()=>data[pages[page]],parts=s=>Object.fromEntries([...s.facts.matchAll(/^\s*\[([a-zA-Z]+)\]\s*([^\n]*)/gm)].map(x=>[x[1],x[2].trim()])),plain=s=>s.facts.replace(/^\[(?:Model|FlowData)\].*$/gmi,'').replace(/^\[([A-Za-z]+)\]\s*/gm,'$1 · ').trim()
 const getData=()=>parts(cur()),sources=s=>[...new Set(s.source.trim().split(/\s+/))].map((url,i)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(i+1)+'. '+esc(new URL(url).hostname)+' ↗</a>').join('')
@@ -619,7 +624,7 @@ const nextActions=[
  'ตรวจวันที่และบริบทก่อนบันทึกมุมมองของผู้พูด',
  'หาเหตุผลที่แต่ละฝ่ายเห็นต่าง แล้วกำหนดข้อมูลที่จะใช้ตัดสิน',
  'แยกวันสิ้นงวดออกจากวันที่เผยแพร่ ข้อมูลนี้อาจไม่ตรงกับพอร์ตวันนี้',
- 'ไล่จากเหตุการณ์ไปยังสินทรัพย์ ตรวจกลไกก่อนสรุปว่ามีความสัมพันธ์',
+ 'เปิด Calendar เพื่อดูเหตุการณ์ที่ใกล้ถึงกำหนดหรือยังรอผล',
  'เลือกแนวคิดที่มีหลักฐานรองรับ แล้วตั้งเกณฑ์ว่าจะเปลี่ยนใจเมื่อไร',
  'บันทึก Thesis หรือ Prediction พร้อมวันทบทวน แล้วระบุผลเมื่อมีหลักฐาน'
 ]
@@ -632,7 +637,7 @@ function guide(){
  '20':'บทวิเคราะห์จากรายงาน ส่วนคะแนนและน้ำหนักเป็นค่าที่คุณกำหนดเอง',
  '21':['EPS ปีหน้า × Target P/E','มูลค่าปัจจุบันของ FCFE ต่อหุ้น 5 ปี รวมมูลค่าหลังปีที่ 5','คำนวณย้อนว่า FCFE ต่อหุ้นต้องโตปีละเท่าไรใน 5 ปีเพื่อให้มูลค่าเท่าราคาที่กรอก'][model]+' · คำนวณในเครื่องจากตัวเลขที่แสดง ตรวจวันที่และสมมติฐานก่อนใช้ ผลคำนวณแยกจากบทวิเคราะห์ในรายงาน',
  '30':'จับคู่คำที่ติดตามกับรายงาน 5 หน้าเมื่อ Sync ไม่ได้ติดตามบุคคลแบบเรียลไทม์',
- '40':'เรียงตามหัวข้อในรายงาน ความเชื่อมโยงเป็นข้อวิเคราะห์ที่ต้องตรวจสอบ',
+ '40':'วันตามเวลาไทย กำหนดการที่ยังไม่ยืนยันอาจเปลี่ยนได้',
  '42':'บันทึกและผลทบทวนในเครื่องนี้ สถิตินับเฉพาะ Prediction ที่คุณระบุผลแล้ว'
  })[current()]||'เนื้อหาจากรายงานที่ Sync ล่าสุด ข้อสรุปของ AI เป็นการตีความข้อมูลในรายงาน'
  sheet(titles[i],section(askHere(),p(nextActions[i]))+section('ที่มาของข้อมูล',p(origin)+(current()==='42'?'':sub(pages[page]+' · '+esc(data.date))+hiddenSources(cur(),'แหล่งอ้างอิงของหน้า '+pages[page])))+section('วิธีใช้',features[page][tabs[page]].map((n,k)=>'<div class="meaning"><b>'+n.replace('*','')+'</b>'+p(hints[i][k])+'</div>').join(''))+b('routes','เลือก Workflow','primary'))
@@ -663,7 +668,7 @@ function autoFeed(){
  return rbCard('My Feed',sub(esc(coverage||'จากรายงาน '+data.date))+
  (rows.length?opts('rbMarket',markets.map((m,i)=>(i?m:'ทั้งหมด')+' '+(i?rows.filter(x=>x.market===m).length:rows.length)),markets.indexOf(feedMarket)):'')+
  (visible.map(x=>rbButton('inspect:'+x.k,x.symbol||'ข่าวรายตัว',x.body)).join('')||p('ยังไม่มีรายการในกลุ่มนี้'))+
- tools(chip('go:40','ดูผลต่อสินทรัพย์'),chip('go:02','เทียบแผน')))+
+ tools(chip('go:41','ดูผลต่อสินทรัพย์'),chip('go:02','เทียบแผน')))+
  '<details><summary>ตัวกรองส่วนตัว · ในเครื่องนี้</summary>'+feed()+'</details>'
 }
 function archiveInsights(){
@@ -823,25 +828,104 @@ function quickReview(){
  tools(chip('rbDue',reviewOnly?'ดูทั้งหมด':'เฉพาะที่ถึงกำหนด'))+
  (reviewOnly?due.map(n=>rbLine(n.due,n.title)).join(''):''))
 }
+// All optional views use only the report delivered to this device.
+const engineData=()=>data.engine||{}
+const evidenceLink=url=>/^https:\/\/[^\s]+$/.test(url||'')?'<a class="source" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">ดูต้นทาง ↗</a>':''
+const activeSymbol=()=>autoData?.value.sym?(autoData.value.currency==='USD'?'US:':'TH:')+autoData.value.sym:''
+let calendarMode=0
+function calendarRows(){
+ return (engineData().events||[]).map(x=>({...x,status:x.date<=rbDay()&&['estimated','confirmed','rescheduled'].includes(x.state)?'pending':x.state}))
+}
+function eventPanel(){
+ const names={estimated:'ประมาณการ',confirmed:'ยืนยันแล้ว',rescheduled:'เปลี่ยนวัน',pending:'รอผล',released:'ประกาศแล้ว',revised:'ปรับตัวเลข',analyzed:'วิเคราะห์แล้ว',closed:'ปิดเรื่อง'}
+ const list=calendarRows().filter(x=>calendarMode===0?x.date>=rbDay()&&x.status!=='closed':calendarMode===1?x.status==='pending':x.date<rbDay()&&x.status!=='pending'||x.status==='closed')
+ if(calendarMode===2)list.reverse()
+ const content=list.map(x=>'<details class="rbPast"><summary>'+esc(x.date+' · '+x.title)+'<small>'+esc(names[x.status]||x.status)+'</small></summary>'+p(esc(x.impact))+sub('ตรวจเมื่อ '+esc(x.day))+evidenceLink(x.url)+'</details>').join('')
+ return rbCard('Event calendar',opts('calendarMode',['ตั้งแต่วันนี้','รอผล','ย้อนหลัง'],calendarMode)+
+ (content||p('ยังไม่มีรายการในช่วงนี้'))+sub('วันที่ไทย · เปิดดูผลหรือสิ่งที่ต้องจับตา')+tools(chip('go:41','ดูผลกระทบ'),chip('go:02','แผนสัปดาห์')))+
+ rbCard('กำหนดการจากรายงาน',rbButton('rbRead:Brief','Morning',data.Brief.watch)+rbButton('rbRead:Macro','Macro',data.Macro.watch)+rbButton('rbRead:Stocks','Earnings',data.Stocks.watch))
+}
+function upcoming(){
+ const events=calendarRows().filter(x=>!['closed','released','analyzed','revised'].includes(x.status))
+ return rbButton('go:40','Calendar · รอผล '+events.filter(x=>x.status==='pending').length,events.length?events[0].date+' · '+events[0].title:'ดูวันประกาศและสิ่งที่ต้องติดตาม')
+}
+function researchLens(sym){
+ const e=engineData(),m=e.monitor?.[sym],drivers=e.exposure?.[sym],st=parts(data.Stocks)
+ const isMain=sym===activeSymbol()
+ const own=local.myViews?.[sym]
+ const thesis=m?.thesis||(isMain?st.Thesis:'')
+ const challenge=m?.challenge||(isMain?st.Challenge:'')
+ return rbCard('AI Thesis · '+sym,(m?sub(esc(m.state+' · '+m.day)):'')+p(esc(thesis||'รอหลักฐานรายบริษัท'))+
+ (drivers?detail('Exposure · '+esc(drivers.day),esc(drivers.drivers)+evidenceLink(drivers.url)):'')+
+ rbLine('AI Challenge',challenge||'รอบนี้ยังไม่มีบทวิเคราะห์ค้านแยก')+
+ (m?rbLine('ทบทวนเมื่อ',m.trigger)+evidenceLink(m.url):isMain&&st.Bear?rbButton('inspect:Bear','ดู Bear Case',st.Bear):'')+
+ (own?rbLine('My View',own.text):sub('My View เว้นว่างได้ · เก็บในเครื่องนี้เท่านั้น'))+
+ tools(chip('myView:'+encodeURIComponent(sym),own?'แก้ My View':'เพิ่ม My View'),chip('go:41','ดูเหตุการณ์')))
+}
+function tracked(){
+ const e=engineData(),symbols=[...new Set([...reportFeeds().map(x=>x.symbol),...Object.keys(e.monitor||{}),...Object.keys(e.exposure||{})])].filter(Boolean)
+ if(!symbols.length)return ''
+ return rbCard('Thesis monitor',symbols.map(x=>rbButton('researchLens:'+encodeURIComponent(x),x+' · '+(e.monitor?.[x]?.state||'รอตรวจ'),e.monitor?.[x]?.thesis||e.exposure?.[x]?.drivers||'เปิดเพื่อบันทึกมุมมองส่วนตัว')).join(''))
+}
+function marketPanel(){
+ const t=engineData().tape||[]
+ if(!t.length)return ''
+ return rbCard('Market monitor',sub('ค่าล่าสุด · % เทียบรอบก่อน')+t.map(x=>'<details><summary>'+esc(x.id+' · '+x.value+' '+x.unit+(x.change==='NA'?'':' · '+x.change+'%'))+'</summary>'+sub(esc(x.date))+evidenceLink(x.url)+'</details>').join(''))
+}
+function engineMemory(){
+ const history=engineData().history||[]
+ const views=Object.entries(local.myViews||{})
+ return (views.length?rbCard('My View · ในเครื่องนี้',views.map(([s,v])=>rbButton('myView:'+encodeURIComponent(s),s+' · '+v.day,v.text)).join('')):'')+
+ (history.length?rbCard('ประวัติการเปลี่ยนแปลง',history.map(x=>'<details><summary>'+esc(x.day+' · '+x.title)+'</summary>'+p(esc(x.body))+evidenceLink(x.url)+'</details>').join('')):'')
+}
+function engineAction(k,v,j){
+ if(k==='calendarMode'){calendarMode=j;render(false);return true}
+ if(k==='rbRead'){inspect('watch',pages.indexOf(v));return true}
+ if(!['myView','researchLens','saveView','eraseView'].includes(k))return false
+ const sym=decodeURIComponent(v)
+ if(!/^(TH|US):[A-Z0-9&./_+-]{1,30}$/i.test(sym))return true
+ if(k==='researchLens'){sheet('Research · '+sym,researchLens(sym));return true}
+ const prior=local.myViews||{},old=prior[sym]
+ if(k==='myView'){
+  sheet('My View · '+sym,section('มุมมองส่วนตัว',sub('ไม่บังคับ · เก็บเฉพาะเครื่องนี้ AI ไม่ได้รับข้อความนี้')+
+   '<textarea id="ownView" rows="5" maxlength="2000" placeholder="เชื่ออะไร และจะเปลี่ยนใจเมื่อไหร่">'+esc(old?.text||'')+'</textarea>'+
+   tools(b('saveView:'+v,'บันทึก','primary'),old?chip('eraseView:'+v,'ลบมุมมอง'):'')))
+  return true
+ }
+ const text=$('#ownView')?.value.trim()
+ if(k==='saveView'&&!text){toast('พิมพ์มุมมองหรือปิดหน้าต่างได้เลย');return true}
+ if(k==='eraseView'&&!confirm('ลบเฉพาะ My View ของ '+sym+' จากเครื่องนี้?'))return true
+ local.myViews={...prior}
+ if(k==='saveView')local.myViews[sym]={text,day:rbDay()}
+ else delete local.myViews[sym]
+ if(!persist()){local.myViews=prior;return true}
+ close();render(false);return true
+}
+function newSignals(){
+ const signals=engineData().signals||[]
+ const order=['critical','material','low']
+ if(!signals.length)return ''
+ return rbCard('Impact · '+data.date,[...signals].sort((a,b)=>order.indexOf(a.level)-order.indexOf(b.level)).map(x=>'<details class="rbPast"><summary>'+esc(x.level.toUpperCase()+' · '+x.title)+'</summary>'+p(esc(x.effect))+sub(esc(x.date))+evidenceLink(x.url)+'</details>').join(''))
+}
+
 function rbSummary(code){
  const a=parts(data.Brief)
  switch(code){
- case '00':return rbCard('เช้านี้ · อ่านต่อ',rbButton('go:01','My Feed',a.Coverage||'ดูข่าวที่ตรงกับคำค้นในเครื่อง')+
+ case '00':return rbCard('เช้านี้ · อ่านต่อ',upcoming()+rbButton('go:01','My Feed',a.Coverage||'ดูข่าวที่ตรงกับคำค้นในเครื่อง')+
   rbButton('go:02',a.Baseline?'เทียบแผนต้นสัปดาห์':'Weekly',a.Weekly||'ดูประเด็นที่ต้องติดตาม'))
  case '02':return rbHistory('Plan','แผนก่อนหน้า')+tools(chip('go:00','กลับ Morning'),chip('go:10','ตรวจ Macro'))
- case '10':return regimePanel()
+ case '10':return regimePanel()+marketPanel()
  case '11':return flowView()
  case '12':{
   const m=parts(data.Macro)
   return rbCard('Scenario matrix',[['Expectations','ตลาดคาด'],['Risk','ความเสี่ยง'],['Divergence','สัญญาณค้าน']].filter(([key])=>m[key]).map(([key,label])=>rbButton('inspect:'+key,label,m[key])).join('')+tools(chip('inspect:watch','เกณฑ์ติดตาม')))
  }
- case '20':return rbHistory('Thesis','ประวัติ Thesis',true)+tools(chip('rbTrack','ติดตาม Thesis นี้'))
+ case '20':return (activeSymbol()?researchLens(activeSymbol()):'')+tracked()+rbHistory('Thesis','ประวัติ Thesis',true)+tools(chip('rbTrack','ติดตาม Thesis นี้'))
  case '22':return fundingPanel()+rbHistory('Earnings','ประวัติงบที่รายงาน',true)+rbHistory('Guidance','ประวัติ Guidance',true)
  case '30':return peopleLens()+rbHistory('Following','การติดตามก่อนหน้า')
  case '31':return rbHistory('Views','มุมมองก่อนหน้า')
  case '32':return rbHistory('Holdings','ข้อมูลการถือครองก่อนหน้า')+tools(chip('go:30','ตั้งชื่อที่ติดตาม'))
- case '40':return rbConnections()
- case '41':return tools(chip('rbTrack','ตั้งวันทบทวนไอเดีย'),chip('go:42','ดู Memory'))
+ case '41':return newSignals()+rbConnections()+tools(chip('rbTrack','ตั้งวันทบทวนไอเดีย'),chip('go:42','ดู Memory'))
  default:return ''
  }
 }
@@ -894,7 +978,8 @@ function specific(){
  const k=current()
  archiveInsights()
  if(k==='01')return autoFeed()+strip('ai',cur().conclusion)+strip('watch',cur().watch)
- if(k==='42')return quickReview()+memory()+strip('ai',cur().conclusion)+strip('watch',cur().watch)
+ if(k==='40')return calendarRows().length?eventPanel():eventPanel()+strip('watch',cur().watch)
+ if(k==='42')return engineMemory()+quickReview()+memory()+strip('ai',cur().conclusion)+strip('watch',cur().watch)
  if(k==='21')return valuationUI()
  let body=report()
  if(k==='00')body+=section('Across markets',pages.slice(1).map((n,i)=>row('go:'+(i+1)+'0',esc(data[n].title),n)).join(''))
@@ -903,9 +988,9 @@ function specific(){
  if(k==='12')body+=scenarioPrice()+section('Rate stress test',sub('ปรับอัตราคิดลดจาก Model แบบสมมติ ไม่ใช่ประมาณการ Fed')+opts('scenario',['−1 pp','ฐาน','+1 pp'],scenario)+p('Discount rate '+(inputs.r+scenario-1)+'%')+b('apply','ใช้กรณีนี้ใน DCF','primary'))
  if(k==='20')body+=section('Custom score',p('ประเมินเอง 0–100 แล้วกำหนดน้ำหนักสัมพัทธ์')+['Business','Growth','Valuation'].map((n,i)=>'<div class="fields">'+field('rating'+i,n,rating[i]??'','number')+field('weight'+i,'น้ำหนัก',weights[i]??'','number')+'</div>').join('')+b('calculate','คำนวณคะแนน','primary')+'<div id="score"></div>')+tools(chip('new','บันทึก Thesis'),chip('go:22','ตรวจงบ'),chip('go:21','Model'))
  if(k==='30')body+=feed(true)
- if(k==='40'){
+ if(k==='41'){
  const m=getData(),nodes=[['Event',m.Event||'ไม่มีข้อมูลเหตุการณ์แยกในฉบับนี้'],['Asset',m.Asset||'ยังไม่ระบุสินทรัพย์'],['Impact',m.Impact||'ยังไม่ระบุผลกระทบ'],['Second order',m.Second||'ยังไม่ระบุผลต่อเนื่อง']]
- body+=section('', '<details id="eventMap"'+(document.getElementById("eventMap")?.open?' open':'')+'><summary>Event map · สำรวจความเชื่อมโยง</summary>'+ '<div class="graph">'+nodes.map(([n],i)=>b('node:'+i,n,(i===0||i===3?'wide ':'')+(i===node?'active':''))).join('')+'</div>'+note(esc(nodes[node][1]))+tools(chip('go:10','Macro'),chip('go:20','Stocks'),chip('go:41','Ideas'))+'</details>')
+ body+=section('', '<details id="eventMap"'+(document.getElementById("eventMap")?.open?' open':'')+'><summary>Event map · สำรวจความเชื่อมโยง</summary>'+ '<div class="graph">'+nodes.map(([n],i)=>b('node:'+i,n,(i===0||i===3?'wide ':'')+(i===node?'active':''))).join('')+'</div>'+note(esc(nodes[node][1]))+tools(chip('go:10','Macro'),chip('go:20','Stocks'),chip('go:40','Calendar'))+'</details>')
  }
  if(k==='41')body+=tools(chip('save','เก็บไอเดีย'))
  return body
@@ -935,6 +1020,7 @@ function action(id){
  if(k==='tab'||k==='page'){if(!data)return;route=-1;return go(k==='tab'?page+v:v+tabs[j])}
  if(!data)return toast('ยังไม่มีฉบับที่อ่านได้')
  const s=cur()
+ if(engineAction(k,v,j))return
  if(k==='start')return startPath(j)
  if(k==='prev'||k==='next')return moveStep(k==='next'?1:-1)
  if(k==='routes')return routeMenu()
@@ -1110,7 +1196,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&(tip.open||e.repeat)){e.preventDefault();e.stopImmediatePropagation();if(tip.open&&!e.repeat)tip.close()}},true)
 const root=$('#app')
 
-const labels={Baseline:'แผนตั้งต้น',Coverage:'ขอบเขตข่าว',Plan:'แผนสัปดาห์',Morning:'เช้านี้',Overnight:'ข้ามคืน',Change:'สิ่งที่เปลี่ยน',Weekly:'สัปดาห์นี้',Monthly:'เดือนนี้',Global:'ภาพรวมโลก',Growth:'การเติบโต',Inflation:'เงินเฟ้อ',Liquidity:'สภาพคล่อง',Policy:'นโยบาย',Flow:'กระแสเงิน',Divergence:'สัญญาณสวนทาง',Risk:'ความเสี่ยง',Scenario:'สถานการณ์',Expectations:'ตลาดคาดอะไร',History:'เทียบอดีต',Thesis:'สมมติฐาน',Business:'ธุรกิจ',Bull:'Bull case',Bear:'Bear case',Supply:'ห่วงโซ่อุปทาน',Forecast:'ประมาณการ',Peers:'เทียบคู่แข่ง',Earnings:'ผลประกอบการ',Guidance:'เป้าผู้บริหาร',Call:'ประชุมงบ',Following:'เสียงที่น่าติดตาม',CEO:'ผู้บริหาร',Fed:'ธนาคารกลาง',Views:'มุมมอง',Disagreement:'มุมต่าง',Holdings:'การถือครอง',Event:'เหตุการณ์',Asset:'สินทรัพย์',Impact:'ผลกระทบ',Second:'ผลต่อเนื่อง',Ideas:'โอกาส',Blind:'จุดที่อาจมองข้าม',ai:'AI Conclusion',watch:'Watch next'}
+const labels={Challenge:'AI Challenge',Baseline:'แผนตั้งต้น',Coverage:'ขอบเขตข่าว',Plan:'แผนสัปดาห์',Morning:'เช้านี้',Overnight:'ข้ามคืน',Change:'สิ่งที่เปลี่ยน',Weekly:'สัปดาห์นี้',Monthly:'เดือนนี้',Global:'ภาพรวมโลก',Growth:'การเติบโต',Inflation:'เงินเฟ้อ',Liquidity:'สภาพคล่อง',Policy:'นโยบาย',Flow:'กระแสเงิน',Divergence:'สัญญาณสวนทาง',Risk:'ความเสี่ยง',Scenario:'สถานการณ์',Expectations:'ตลาดคาดอะไร',History:'เทียบอดีต',Thesis:'สมมติฐาน',Business:'ธุรกิจ',Bull:'Bull case',Bear:'Bear case',Supply:'ห่วงโซ่อุปทาน',Forecast:'ประมาณการ',Peers:'เทียบคู่แข่ง',Earnings:'ผลประกอบการ',Guidance:'เป้าผู้บริหาร',Call:'ประชุมงบ',Following:'เสียงที่น่าติดตาม',CEO:'ผู้บริหาร',Fed:'ธนาคารกลาง',Views:'มุมมอง',Disagreement:'มุมต่าง',Holdings:'การถือครอง',Event:'เหตุการณ์',Asset:'สินทรัพย์',Impact:'ผลกระทบ',Second:'ผลต่อเนื่อง',Ideas:'โอกาส',Blind:'จุดที่อาจมองข้าม',ai:'AI Conclusion',watch:'Watch next'}
 
 const marks={
  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 6v6l4 2',
@@ -1166,12 +1252,12 @@ function report(){
  const headline=tabs[page]&&keys.includes(items[0]?.k)?items[0].v:s.title
  const lead=b('inspect:'+(tabs[page]&&keys.includes(items[0]?.k)?items[0].k:'full'),illustration()+'<span class="cap">'+esc(missing?pages[page]+' · Overview':titles[idx()])+'</span><strong>'+esc(headline)+'</strong><span class="more">อ่านฉบับเต็ม　›</span>','cover')
  const seen=new Set([headline,s.conclusion,s.watch].map(s=>s.trim()))
- const body=items.filter(x=>{if(current()==='12'&&x.k==='Expectations')return false;const t=x.v.trim();if(!t||seen.has(t))return false;seen.add(t);return true})
+ const body=items.filter(x=>{if(current()==='20'&&activeSymbol()&&x.k==='Thesis')return false;if(current()==='12'&&x.k==='Expectations')return false;const t=x.v.trim();if(!t||seen.has(t))return false;seen.add(t);return true})
  if(current()==='20')body.sort((a,b)=>['Bull','Bear'].includes(a.k)?(['Bull','Bear'].includes(b.k)?0:-1):['Bull','Bear'].includes(b.k)?1:0)
  let visual='<div class="matrix">'+body.map(tile).join('')+'</div>'
- if(current()==='40'||current()==='00'||page===3)visual='<div class="trailcards '+(page===4?'chain':'')+'">'+body.map((x,i)=>b('inspect:'+x.k,'<span class="railnum">'+(page===3?'“':String(facts.indexOf(x)+1).padStart(2,'0'))+'</span><span><strong>'+esc(nameOf(x.k))+'</strong><span class="snip">'+esc(x.v)+'</span></span><span class="chev">›</span>','trailitem')).join('')+'</div>'
+ if(current()==='41'||current()==='00'||page===3)visual='<div class="trailcards '+(page===4?'chain':'')+'">'+body.map((x,i)=>b('inspect:'+x.k,'<span class="railnum">'+(page===3?'“':String(facts.indexOf(x)+1).padStart(2,'0'))+'</span><span><strong>'+esc(nameOf(x.k))+'</strong><span class="snip">'+esc(x.v)+'</span></span><span class="chev">›</span>','trailitem')).join('')+'</div>'
  const group=['News timeline','Market drivers','Company lens','Voices','Impact map'][page]
- return lead+rbSummary(current())+(headline.trim()===s.conclusion.trim()?'':strip('ai',s.conclusion))+(missing?note('ฉบับนี้ยังไม่มีข้อมูลแยกสำหรับ '+nav[page][tabs[page]]+' · แสดงภาพรวม '+pages[page]):'')+(body.length?'<div class="group">'+(tabs[page]?esc(nav[page][tabs[page]]):group)+'</div>'+visual:'')+([headline.trim(),s.conclusion.trim()].includes(s.watch.trim())?'':strip('watch',s.watch))+tools(chip('listen','ฟัง / หยุด'),chip('save','＋ เก็บ'))
+ return lead+(data.engine?.asOf?.[pages[page]]?sub('เนื้อหาเปลี่ยนล่าสุด '+esc(data.engine.asOf[pages[page]])):'')+rbSummary(current())+(headline.trim()===s.conclusion.trim()?'':strip('ai',s.conclusion))+(missing?note('ฉบับนี้ยังไม่มีข้อมูลแยกสำหรับ '+nav[page][tabs[page]]+' · แสดงภาพรวม '+pages[page]):'')+(body.length?'<div class="group">'+(tabs[page]?esc(nav[page][tabs[page]]):group)+'</div>'+visual:'')+([headline.trim(),s.conclusion.trim()].includes(s.watch.trim())?'':strip('watch',s.watch))+tools(chip('listen','ฟัง / หยุด'),chip('save','＋ เก็บ'))
 }
 const paper=document.createElement('dialog')
 paper.id='paper';paper.setAttribute('aria-label','อ่านบทวิเคราะห์');document.body.append(paper)
