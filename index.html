@@ -938,7 +938,7 @@ function acceptReport(d,manual){
  }
  if(data?.saved!==d.saved){
  if(data&&(!modal.hidden||paper.open||current()==='21'||main.querySelector('input[data-draft]'))){issue='มีฉบับใหม่ · บันทึกงานแล้วเปลี่ยนแท็บและกด Sync';$('#state').textContent=issue;return}
- data=d;cacheKey='rb-v2:'+d.scope
+ loadLessons(d.lessons);data=d;cacheKey='rb-v2:'+d.scope
  try{local=JSON.parse(localStorage.getItem(cacheKey)||'{}')}catch{local={}}
  local.notes??=[];local.saves??=[];local.watch??='';local.held??='';local.follow??='';local.history??=[];{local.history=local.history.filter(h=>h.date!==d.date);local.history.unshift({date:d.date,pages:pages.map(k=>({title:d[k].title,conclusion:d[k].conclusion}))});local.history=local.history.slice(0,30);persist()}
  setDefaults()
@@ -1714,14 +1714,58 @@ const dictionary={
  "Market Cap":["มูลค่าหุ้นทั้งหมดตามราคาตลาด", "ราคาหุ้นคูณจำนวนหุ้นที่ออกและถืออยู่ในขณะนั้น", "หุ้น 10 ล้านหุ้น ราคาหุ้นละ 20 บาท มีมูลค่าตลาด 200 ล้านบาท"],
  "Dividend Yield":["อัตราผลตอบแทนเงินปันผล", "เงินปันผลต่อหุ้นต่อปีหารด้วยราคาหุ้น ต้องดูว่าใช้เงินปันผลย้อนหลังหรือคาดการณ์", "ปันผลปีละ 3 บาท ราคาหุ้น 60 บาท ได้อัตราปันผล 5%"]
 }
-const terms=Object.keys(dictionary).sort((a,b)=>b.length-a.length)
+let terms=Object.keys(dictionary).sort((a,b)=>b.length-a.length)
 const normalize=t=>t.toLowerCase().replace(/[- ‑–]+/g,' ')
 const originalTerms=new Set(["Risk regime", "Risk-on", "Risk-off", "Fund Flow", "Flow", "Proxy", "Liquidity", "Divergence", "Inflation", "CPI", "PCE", "GDP", "Fed", "FOMC", "Hawkish", "Dovish", "Real yield", "Yield", "bps", "Thesis", "Bull case", "Bear case", "Earnings", "Guidance", "Consensus", "Margin", "CapEx", "EPS", "P/E", "Forward P/E", "FCF", "FCFE", "TTM", "DCF", "Reverse DCF", "Discount rate", "Terminal growth", "Growth", "XAUUSD", "Futures", "Spot", "ETF", "13F"])
 const glossaryNamesFull={"RSI": "Relative Strength Index", "SMA": "Simple Moving Average", "EMA": "Exponential Moving Average", "MACD": "Moving Average Convergence Divergence", "ATR": "Average True Range", "VWAP": "Volume Weighted Average Price", "EBITDA": "Earnings Before Interest, Taxes, Depreciation and Amortization", "EBIT": "Earnings Before Interest and Taxes", "ROE": "Return on Equity", "ROA": "Return on Assets", "ROIC": "Return on Invested Capital", "Diluted EPS": "Diluted Earnings per Share", "YoY": "Year over Year", "QoQ": "Quarter over Quarter", "CAGR": "Compound Annual Growth Rate", "Operating Cash Flow": "OCF · Cash Flow from Operations", "WACC": "Weighted Average Cost of Capital", "FCFF": "Free Cash Flow to the Firm", "EV/EBITDA": "Enterprise Value / EBITDA", "P/B": "Price-to-Book Ratio · P/BV", "P/S": "Price-to-Sales Ratio", "PEG": "Price/Earnings-to-Growth Ratio", "Market Cap": "Market Capitalization", "EPS": "Earnings per Share", "CapEx": "Capital Expenditures", "FCF": "Free Cash Flow", "FCFE": "Free Cash Flow to Equity", "DCF": "Discounted Cash Flow", "Reverse DCF": "Reverse Discounted Cash Flow", "P/E": "Price-to-Earnings Ratio", "Forward P/E": "Forward Price-to-Earnings Ratio", "TTM": "Trailing Twelve Months", "ETF": "Exchange-Traded Fund", "CPI": "Consumer Price Index", "PCE": "Personal Consumption Expenditures", "GDP": "Gross Domestic Product", "Fed": "Federal Reserve", "FOMC": "Federal Open Market Committee", "bps": "Basis Points"}
 const glossaryAliases={"Earnings per Share": "EPS", "Free Cash Flow": "FCF", "Discounted Cash Flow": "DCF", "Reverse Discounted Cash Flow": "Reverse DCF", "Forward PE": "Forward P/E", "กระแสเงินสดอิสระ": "FCF", "กำไรต่อหุ้น": "EPS", "อัตราคิดลด": "Discount rate", "แนวรับ": "Support", "แนวต้าน": "Resistance", "Break out": "Breakout", "Trading Volume": "Volume", "ปริมาณซื้อขาย": "Volume", "Simple Moving Average": "SMA", "Exponential Moving Average": "EMA", "Relative Strength Index": "RSI", "Average True Range": "ATR", "โมเมนตัม": "Momentum", "Fundamental": "Fundamental Analysis", "Fundamentals": "Fundamental Analysis", "Gross Profit Margin": "Gross Margin", "อัตรากำไรขั้นต้น": "Gross Margin", "Net Profit Margin": "Net Margin", "อัตรากำไรสุทธิ": "Net Margin", "Return on Equity": "ROE", "Return on Invested Capital": "ROIC", "Return on Assets": "ROA", "กำไรต่อหุ้นปรับลด": "Diluted EPS", "Year over Year": "YoY", "Quarter over Quarter": "QoQ", "OCF": "Operating Cash Flow", "กระแสเงินสดจากการดำเนินงาน": "Operating Cash Flow", "การประเมินมูลค่า": "Valuation", "P/BV": "P/B", "Price to Book": "P/B", "Intrinsic Value": "Fair Value", "มูลค่าเหมาะสม": "Fair Value", "Market Capitalization": "Market Cap", "Moving Average Convergence Divergence": "MACD", "Volume Weighted Average Price": "VWAP", "Earnings Before Interest, Taxes, Depreciation and Amortization": "EBITDA", "Earnings Before Interest and Taxes": "EBIT", "Diluted Earnings per Share": "Diluted EPS", "Compound Annual Growth Rate": "CAGR", "Weighted Average Cost of Capital": "WACC", "Free Cash Flow to the Firm": "FCFF", "Enterprise Value / EBITDA": "EV/EBITDA", "Price-to-Sales Ratio": "P/S", "Price/Earnings-to-Growth Ratio": "PEG", "Capital Expenditures": "CapEx", "Free Cash Flow to Equity": "FCFE", "Price-to-Earnings Ratio": "P/E", "Forward Price-to-Earnings Ratio": "Forward P/E", "Trailing Twelve Months": "TTM", "Exchange-Traded Fund": "ETF", "Consumer Price Index": "CPI", "Personal Consumption Expenditures": "PCE", "Gross Domestic Product": "GDP", "Federal Reserve": "Fed", "Federal Open Market Committee": "FOMC", "Basis Points": "bps"}
-const lookup=new Map([...terms.map(t=>[normalize(t),t]),...Object.entries(glossaryAliases).map(([a,k])=>[normalize(a),k])])
-const glossaryNames=[...terms,...Object.keys(glossaryAliases)].sort((a,b)=>b.length-a.length)
-const pattern=new RegExp('(?<![A-Za-z0-9])((?:EMA|SMA|RSI|ATR)\\d{1,3}|'+glossaryNames.map(t=>t.replace(/[- ]/g,'[- ‑–]')).join('|')+')(?![A-Za-z0-9])','gi')
+
+function learnName(x){return x.toLowerCase().replace(/[- .‑–/]+/g,'')}
+function validLesson(row){
+ if(!Array.isArray(row)||row.length!==6||!row.every(v=>typeof v==='string'&&!/[<>\x00-\x1f]/.test(v)))return false
+ const [term,full,short,detail,example,url]=row
+ const label=/^[A-Za-z][a-zA-Z0-9 &/-]{1,59}$/
+ if(!label.test(term)||/^(constructor|prototype|(?:EMA|SMA|RSI|ATR)\d+)$/i.test(term)||full&&(!label.test(full)||learnName(full)===learnName(term)))return false
+ if(![short,detail,example].every(v=>/[ก-๙]/.test(v)&&v.length>=5&&!/https?:/i.test(v))||short.length>90||detail.length>300||example.length>240)return false
+ try{
+ const u=new URL(url)
+ return url.length<=320&&u.protocol==='https:'&&!u.username&&!u.password&&u.pathname.length>1&&/(^|\.)(sec\.gov|investor\.gov|fidelity\.com|cfainstitute\.org|nyu\.edu|set\.or\.th|sec\.or\.th|bot\.or\.th|finra\.org|cmegroup\.com|federalreserve\.gov|bis\.org|nasdaq\.com|investopedia\.com)$/.test(u.hostname)
+ }catch{return false}
+}
+
+const baseNames=terms.slice(),baseAliases={...glossaryAliases},baseFull={...glossaryNamesFull}
+let lookup,pattern
+const learnSources=new Map()
+function loadLessons(rows){
+ for(const key of learnSources.keys())delete dictionary[key]
+ learnSources.clear()
+ const used=new Set([...baseNames,...Object.keys(baseAliases),...Object.values(baseFull)].map(learnName))
+ const aliases={...baseAliases}
+ for(const row of Array.isArray(rows)?rows:[]){
+ if(!validLesson(row)||row.slice(0,2).some(x=>x&&used.has(learnName(x))))continue
+ const [key,full,short,detail,example,url]=row
+ dictionary[key]=[short,detail,example]
+ learnSources.set(key,{full,url})
+ used.add(learnName(key))
+ if(full){aliases[full]=key;used.add(learnName(full))}
+ }
+ terms=Object.keys(dictionary).sort((a,b)=>b.length-a.length)
+lookup=new Map([...terms.map(t=>[normalize(t),t]),...Object.entries(aliases).map(([a,k])=>[normalize(a),k])])
+const glossaryNames=[...terms,...Object.keys(aliases)].sort((a,b)=>b.length-a.length)
+pattern=new RegExp('(?<![A-Za-z0-9])((?:EMA|SMA|RSI|ATR)\\d{1,3}|'+glossaryNames.map(t=>t.replace(/[- ]/g,'[- ‑–]')).join('|')+')(?![A-Za-z0-9])','gi')
+}
+loadLessons([])
+function progressTerm(el,key){
+ const stage=local.learning?.[key]
+ el.style.textDecorationColor=stage===2?'transparent':stage===1?'#8193a780':''
+}
+function rememberTerm(key,stage){
+ const before=local.learning
+ local.learning={...before,[key]:stage}
+ if(!persist()){local.learning=before;return false}
+ for(const el of document.querySelectorAll('.term[data-term]'))if(el.dataset.term===key)progressTerm(el,key)
+ return true
+}
 function annotate(root){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
  let n;const nodes=[]
@@ -1738,7 +1782,7 @@ function annotate(root){
  if(native)el.type='button'
  else{el.setAttribute('role','button');el.tabIndex=0}
  el.setAttribute('aria-haspopup','dialog')
- el.className='term';el.textContent=m[0];el.dataset.term=key
+ el.className='term';el.textContent=m[0];el.dataset.term=key;progressTerm(el,key)
  el.setAttribute('aria-label',m[0]+' · ดูความหมาย')
  frag.append(str.slice(pos,m.index),el);pos=m.index+m[0].length
  }
@@ -1748,11 +1792,23 @@ function annotate(root){
 const tip=document.createElement('dialog')
 tip.id='gloss';tip.setAttribute('aria-labelledby','gloss-name')
 document.body.append(tip)
-function explain(key){
- const [th,meaning,example]=dictionary[key]
- tip.innerHTML='<div class="line"><strong id="gloss-name">'+esc(key)+'</strong><button class="icon" aria-label="ปิดคำอธิบาย">✕</button></div>'+(glossaryNamesFull[key]?'<div class="glossFull">'+esc(glossaryNamesFull[key])+'</div>':'')+'<h3>'+esc(th)+'</h3>'+p(esc(meaning))+'<div class="glossExample"><b>ตัวอย่างสมมติ</b>'+p(esc(example))+'</div>'
- tip.querySelector('button').onclick=()=>tip.close()
- tip.showModal()
+function explain(key,expand=false){
+ if(!Object.hasOwn(dictionary,key))return
+ const [th,meaning,example]=dictionary[key],extra=learnSources.get(key)
+ const full=extra?.full||glossaryNamesFull[key],known=local.learning?.[key]===2,brief=known&&!expand
+ tip.innerHTML='<div class="line"><strong id="gloss-name">'+esc(key)+'</strong><button class="icon" aria-label="ปิดคำอธิบาย">✕</button></div>'+(full?'<div class="glossFull">'+esc(full)+'</div>':'')+'<h3>'+esc(th)+'</h3>'+
+ (brief?'':p(esc(meaning))+'<div class="glossExample"><b>ตัวอย่างสมมติ</b>'+p(esc(example))+'</div>'+(extra?'<a class="source" target="_blank" rel="noopener noreferrer" href="'+esc(extra.url)+'">ที่มาของคำอธิบาย ↗</a>':''))+
+ '<button class="pill" style="margin-top:12px">'+(brief?'ดูคำอธิบายเต็ม ›':known?'กลับไปดูแบบสั้น':'เข้าใจแล้ว ✓')+'</button>'
+ const [close,action]=tip.querySelectorAll('button')
+ close.onclick=()=>tip.close()
+ action.onclick=()=>{
+ if(known)return explain(key,brief)
+ if(rememberTerm(key,2))tip.close()
+ else action.textContent='บันทึกไม่ได้ · ลองอีกครั้ง'
+ }
+ if(!local.learning?.[key])rememberTerm(key,1)
+ if(!tip.open)tip.showModal()
+ else close.focus()
  tip.scrollTop=0
 }
 document.addEventListener('keydown',e=>{
