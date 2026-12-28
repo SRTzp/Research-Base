@@ -1384,6 +1384,7 @@ function specific(){
  return body
 }
 function render(reset=true){theme()
+ if(desk.hidden&&data)rememberNavigation()
  if(desktopMedia.matches){deskLine.querySelector('.time')?.remove();desktopNodes=null}
  const y=main.scrollTop
  $('h1').textContent=pages[page]
@@ -1482,7 +1483,6 @@ function action(id){
  render(false)
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)action(el.dataset.a);else if(e.target===modal)close()})
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!paper.open&&!modal.hidden){e.preventDefault();if(!e.repeat)backSheet()}})
 main.oninput=e=>{
  if(e.target.dataset.sv)return stockInput(e.target)
  const x=e.target,k=x.dataset.k;if(x.tagName==='INPUT')x.dataset.draft='1'
@@ -1585,7 +1585,6 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-term]')
  if(el){e.preventDefault();e.stopImmediatePropagation();explain(el.dataset.term)}
 },true)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&(tip.open||e.repeat)){e.preventDefault();e.stopImmediatePropagation();if(tip.open&&!e.repeat)tip.close()}},true)
 const root=$('#app')
 
 const labels={Challenge:'AI Challenge',Baseline:'แผนตั้งต้น',Coverage:'ขอบเขตข่าว',Plan:'แผนสัปดาห์',Morning:'เช้านี้',Overnight:'ข้ามคืน',Change:'สิ่งที่เปลี่ยน',Weekly:'สัปดาห์นี้',Monthly:'เดือนนี้',Global:'ภาพรวมโลก',Growth:'การเติบโต',Inflation:'เงินเฟ้อ',Liquidity:'สภาพคล่อง',Policy:'นโยบาย',Flow:'กระแสเงิน',Divergence:'สัญญาณสวนทาง',Risk:'ความเสี่ยง',Scenario:'สถานการณ์',Expectations:'ตลาดคาดอะไร',History:'เทียบอดีต',Thesis:'สมมติฐาน',Business:'ธุรกิจ',Bull:'Bull case',Bear:'Bear case',Supply:'ห่วงโซ่อุปทาน',Forecast:'ประมาณการ',Peers:'เทียบคู่แข่ง',Earnings:'ผลประกอบการ',Guidance:'เป้าผู้บริหาร',Call:'ประชุมงบ',Following:'เสียงที่น่าติดตาม',CEO:'ผู้บริหาร',Fed:'ธนาคารกลาง',Views:'มุมมอง',Disagreement:'มุมต่าง',Holdings:'การถือครอง',Event:'เหตุการณ์',Asset:'สินทรัพย์',Impact:'ผลกระทบ',Second:'ผลต่อเนื่อง',Ideas:'โอกาส',Blind:'จุดที่อาจมองข้าม',ai:'AI Conclusion',watch:'Watch next'}
@@ -1739,11 +1738,91 @@ function choose(open){
  if(open)$('#to'+(desk.hidden?'Trading':'Research')).focus({preventScroll:true})
  else if(!chooser.hidden||document.activeElement!==document.body)bar.focus({preventScroll:true})
 }
+// Navigation only. No account identifiers, reports or form values in this record.
+const routineKey='investment-os.navigation.v1'
+const tradingTabs=['Today','Flow','Watch','Journal','Mix']
+const localDay=()=>new Date(Date.now()+7*3600000).toISOString().slice(0,10)
+function readNavigation(){
+ try{return JSON.parse(localStorage.getItem(routineKey))||{}}catch{return {}}
+}
+const initial=readNavigation()
+let sessionDay=initial.day===localDay()?initial.day:''
+let tradingTab=tradingTabs.includes(initial.trading)?initial.trading:'Today'
+let restoreTab=tradingTab!=='Today',tabObserver,lastWritten=''
+function rememberNavigation(){
+ if(!sessionDay||document.hidden)return
+ const value=JSON.stringify({day:sessionDay,desk:!desk.hidden,research:current(),trading:tradingTab})
+ if(value===lastWritten)return
+ try{localStorage.setItem(routineKey,value);lastWritten=value}catch{}
+}
+function trackTrading(){
+ const doc=desk.querySelector('iframe')?.contentDocument
+ if(!doc||desk.hidden||!doc.getElementById('mainWrap')?.getClientRects().length)return
+ const active=doc.querySelector('#tabsMain .tabbtn.on')?.id.slice(6)
+ if(!tradingTabs.includes(active))return
+ if(restoreTab){
+  restoreTab=false
+  const target=doc.getElementById('tabBtn'+tradingTab)
+  if(active==='Today'&&active!==tradingTab&&target&&!target.disabled){
+   target.click()
+   return
+  }
+ }
+ tradingTab=active
+ rememberNavigation()
+}
+function watchTradingTabs(doc){
+ tabObserver?.disconnect()
+ if(!doc?.body)return
+ tabObserver=new MutationObserver(trackTrading)
+ const wrap=doc.getElementById('mainWrap'),nav=doc.getElementById('tabsMain')
+ if(wrap)tabObserver.observe(wrap,{attributes:true,attributeFilter:['style','hidden','class']})
+ if(nav)tabObserver.observe(nav,{attributes:true,subtree:true,attributeFilter:['class']})
+ trackTrading()
+}
+function openMorning(){
+ sessionDay=localDay()
+ route=-1
+ page=0;tabs[0]=0
+ render()
+ workspace(false)
+}
+function tradingDialogOpen(){
+ const doc=desk.querySelector('iframe')?.contentDocument
+ return doc&&Array.from(doc.querySelectorAll('dialog[open],[aria-modal="true"]')).some(el=>el.getClientRects().length)
+}
+function resumeWorkspace(){
+ if(document.hidden)return
+ const today=localDay()
+ if(today!==sessionDay){
+  // Keep unfinished edits and modal workflows in place on a warm return.
+  if(!modal.hidden||paper.open||tip.open||(!desk.hidden&&tradingDialogOpen())||
+     (desk.hidden&&((current()==='21'&&edited.size)||main.querySelector('input[data-draft]')||main.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))))return
+  if(readNavigation().day!==today){openMorning();return}
+  sessionDay=today
+ }
+ lastWritten=''
+ rememberNavigation()
+ if(desk.hidden&&modal.hidden&&current()!=='21'&&!needsPair)sync()
+}
+function startWorkspace(){
+ const direct=location.hash==='#research'||location.hash==='#trading'
+ if(!sessionDay&&location.hash!=='#trading'){openMorning();return}
+ sessionDay=localDay()
+ if(/^([0-4])([0-2])$/.test(String(initial.research))){
+  const code=String(initial.research)
+  page=Number(code[0]);tabs[page]=Number(code[1])
+ }
+ render()
+ workspace(direct?location.hash==='#trading':initial.desk===true)
+}
+
 function workspace(trading){
  choose(false)
  document.body.classList.toggle('trading',trading)
  desk.hidden=!trading
  app.hidden=trading
+ rememberNavigation()
  $('#toTrading').setAttribute('aria-pressed',String(trading))
  $('#toResearch').setAttribute('aria-pressed',String(!trading))
  if(trading){
@@ -1756,6 +1835,7 @@ function workspace(trading){
    frame.addEventListener('load',observeTrading)
    desk.append(frame)
   }
+  trackTrading()
   positionJump()
  }else if(!data||modal.hidden&&current()!=='21')sync()
 }
@@ -1770,9 +1850,19 @@ bar.onclick=e=>{if(!dragged||!e.detail)choose(chooser.hidden);dragged=false}
 shade.onclick=()=>choose(false)
 $('#toTrading').onclick=()=>workspace(true)
 $('#toResearch').onclick=()=>workspace(false)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!chooser.hidden){e.stopImmediatePropagation();choose(false)}},true)
-document.onvisibilitychange=()=>{if(!document.hidden&&desk.hidden&&modal.hidden&&current()!=='21'&&!needsPair)sync()}
-window.onpageshow=e=>{if(e.persisted&&desk.hidden&&modal.hidden&&current()!=='21')sync()}
+// Close one layer using the same actions as Back and the native dialog controls.
+function workspaceEscape(e){
+ if(!['Escape','Esc'].includes(e.key)||e.isComposing||e.keyCode===229||e.defaultPrevented)return
+ const cancel=!chooser.hidden?()=>choose(false):
+  !desk.hidden?null:tip.open?()=>tip.close():paper.open?exitReader:!modal.hidden?backSheet:null
+ if(!cancel)return
+ e.preventDefault()
+ e.stopImmediatePropagation()
+ if(!e.repeat)cancel()
+}
+document.addEventListener('keydown',workspaceEscape,true)
+document.addEventListener('visibilitychange',resumeWorkspace)
+window.addEventListener('pageshow',event=>{if(event.persisted)resumeWorkspace()})
 // Desktop presentation only. Move existing controls so drafts, listeners and the Trading frame survive resizing.
 const desktopMedia=matchMedia('(min-width: 960px) and (pointer: fine)')
 const researchHead=app.querySelector('header'), originalHead=[...researchHead.children]
@@ -1893,7 +1983,7 @@ function workspaceKey(event){
   if(el?.closest('main a,main button,main summary,form'))return
   event.preventDefault()
   const count=nav[page].length
-  action('tab:'+((tabs[page]+(event.shiftKey?1:count-1))%count))
+  action('tab:'+((tabs[page]+(event.shiftKey?count-1:1))%count))
   return
  }
  event.preventDefault()
@@ -1911,6 +2001,8 @@ document.addEventListener('keydown',workspaceKey)
 function observeTrading(){
  tradingObserver?.disconnect()
  const doc=desk.querySelector('iframe')?.contentDocument
+ watchTradingTabs(doc)
+ doc?.addEventListener('keydown',workspaceEscape,true)
  doc?.addEventListener('keydown',workspaceKey)
  if(!desktopMedia.matches)return
  if(doc?.body){
@@ -1929,6 +2021,5 @@ desktopMedia.addEventListener('change',()=>{desktopLayout();observeTrading()})
 window.addEventListener('resize',positionJump)
 if(desktopMedia.matches)desktopLayout()
 
-render()
-workspace(location.hash!=='#research')
+startWorkspace()
 </script></html>
