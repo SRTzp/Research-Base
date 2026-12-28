@@ -621,7 +621,9 @@ async function openReport(packet,key){
   if(!['title','facts','watch','conclusion','source'].every(f=>typeof x[k]?.[f]==='string'&&x[k][f].trim()))throw Error('invalid section')
   if(!x[k].source.trim().split(/\s+/).every(url=>new URL(url).protocol==='https:'))throw Error('invalid source')
  }
- if(!Number.isFinite(Date.parse(x.saved))||!/^\d{4}-\d\d-\d\d$/.test(x.date))throw Error('invalid report')
+ if(typeof x.saved!=='string'||!Number.isFinite(Date.parse(x.saved))||
+    typeof x.date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(x.date)||
+    !Number.isFinite(Date.parse(x.date))||new Date(x.date).toISOString().slice(0,10)!==x.date)throw Error('invalid report')
  return x
 }
 const endpoint='https://rb-delivery-7hf42.srtp.chatgpt.site/v1/report'
@@ -650,7 +652,7 @@ async function fetchPrivate(candidate){
  const res=await fetch(endpoint,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})
  if(!res.ok)throw Error('network')
  const report=await openReport(await res.json(),key)
- if(data&&report.saved<data.saved)throw Error('old')
+ if(data&&Date.parse(report.saved)<Date.parse(data.saved))throw Error('old')
  return {...report,scope:'research-ios-v1'}
 }
 async function pairNow(){
@@ -1417,11 +1419,26 @@ function render(reset=true){theme()
  if(hybridPhone.matches)main.querySelector('.help').setAttribute('aria-label','Guide · '+askHere())
  annotate(main);arrangeReport();main.scrollTop=reset?0:y
 }
+async function forgetDevice(){
+ if(loading){toast('รอให้ Sync เสร็จแล้วลองอีกครั้ง');return}
+ if(!confirm('ลบสิทธิ์อ่านและบันทึก Research บนเครื่องนี้?'))return
+ loading=true
+ try{
+  await device('delete')
+ }catch{
+  loading=false
+  toast('ลบการจับคู่ไม่สำเร็จ บันทึกในเครื่องยังอยู่')
+  return
+ }
+ try{localStorage.removeItem(cacheKey)}
+ catch{alert('ลบการจับคู่แล้ว แต่ลบบันทึกในเครื่องไม่ได้')}
+ location.reload()
+}
 function action(id){
  const [k,v]=id.split(':'),j=+v
  if(k==='back')return backSheet();if(k==='close')return close()
  if(k==='pair')return pairNow()
- if(k==='forget'){if(confirm('ลบสิทธิ์อ่านและบันทึก Research บนเครื่องนี้?')){localStorage.removeItem(cacheKey);device('delete').then(()=>location.reload())}return}
+ if(k==='forget')return forgetDevice()
  if(k==='sync')return sync(true)
  if(k==='catalog')return catalog()
  if(k==='go'||k==='solo'){route=-1;return go(v)}
