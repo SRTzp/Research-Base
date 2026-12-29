@@ -424,7 +424,35 @@ body>.workspaceJump.compact{width:84px;font-size:12px}
 #app .flowTile strong.out{color:#a53934}
 #app .flowPeriod{font-size:14px;font-weight:600;color:#243e58}
 #app .flowTile a{display:inline-block;color:#125c93;padding:5px 0;text-decoration:underline}
-#app .flowHistory summary{cursor:pointer;font-size:14px;color:#125c93;padding:10px 0}
+#app .flowGrid{align-items:start}
+#app .ffNote{padding:10px 12px;border-radius:11px;margin-top:9px;background:#e4f1ff;color:#145993}
+#app .ffNote.in{background:#e0f3ed;color:#086952}
+#app .ffNote.out{background:#fcebea;color:#a53934}
+#app .ffNote b{color:inherit;font-size:15px}
+#app .ffNote small{color:#28445f;font-variant-numeric:tabular-nums}
+#app .ffMore{border-top:1px solid #dae4ee;margin:10px 0 -8px}
+#app .ffMore summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none}
+#app .ffMore summary::-webkit-details-marker{display:none}
+#app .ffMore summary span{font-size:14px;color:#155c97;font-weight:600}
+#app .ffMore summary:after{content:'';width:8px;height:8px;border:solid #155c97;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:0 5px 4px}
+#app .ffMore[open] summary:after{transform:rotate(225deg);margin-top:7px}
+#app .ffMore[open] summary span:first-child,#app .ffMore:not([open]) summary span:last-child,#app [data-ff-read][hidden]{display:none}
+#app .ffGraph{padding:6px 0 10px}
+#app .ffBars,#app .ffPick,#app .ffEnds{display:flex;align-items:center;justify-content:space-between;position:relative}
+#app .ffBars{margin:6px 0}
+#app .ffBars:before{position:absolute;left:0;right:0;top:var(--zero);content:'';background:#95a8bc;height:1px}
+#app .ffGraph button{display:block;min-width:0;width:auto;min-height:44px;margin:0;padding:0;border:none;box-shadow:none;background:none;color:#165c94;font-size:24px;border-radius:5px}
+#app .ffBars button{flex:1;height:112px;position:relative;opacity:.74}
+#app .ffBars button[aria-pressed=true]{background:#dfeafa;opacity:1}
+#app .ffBars button i{position:absolute;left:20%;width:60%;background:currentColor;border-radius:2px}
+#app .ffGraph .buy{color:#087664}
+#app .ffGraph .sell{color:#b34642}
+#app .ffGap{height:96px;border-left:1px dashed #7c8ea3;margin:0 2px}
+#app .ffPick{margin-top:8px;background:white;border-radius:10px;padding:8px 0 4px;text-align:center}
+#app .ffPick button{flex:0 0 44px}
+#app .ffPick button:disabled{opacity:.28}
+#app .ffPick b{font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#app .ffPick small,#app .ffEnds small{font-size:12px}
 #app .rbSeries .rbAmount{font-size:15px}
 #app .readMore summary,#app .calendarMore>summary,#paper .proof summary{cursor:pointer;font-weight:600;color:#115386}
 #app .calendarMore{padding-top:4px}
@@ -1153,37 +1181,112 @@ function validDay(s){
  return /^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s
 }
 const flowMarkets=['SET','US Equity','BTC ETF','Gold ETF']
-function latestFlows(report,prior){
- const result={}
- function add(row){
-  if(!row||!flowMarkets.includes(row.name)||!validDay(row.start)||!validDay(row.end)||row.end>report.date||row.start>row.end||
-     !validDay(row.asOf)||row.asOf>report.date||row.end>row.asOf||!Number.isFinite(row.value)||
-     row.ccy!==(row.name==='SET'?'THB':'USD')||!['estimate','actual'].includes(row.kind)||!/^https:\/\/[^\s]+$/i.test(row.url))return
-  const last=result[row.name]
-  if(last&&(last.end>row.end||last.end===row.end&&(last.kind==='actual'&&row.kind==='estimate'||last.kind===row.kind&&last.asOf>row.asOf)))return
-  result[row.name]=row
+// Sourced public data, by observation end. Dates refer to the underlying market.
+const flowSeed={
+ 'SET':[["11-27",-38.71,686698],["11-30",5497.81,687595],["12-01",-192.07,688277],["12-02",-3345.39,688988],["12-03",1117.03,689621],["12-04",-1961.07,690239],["12-08",1726.95,691153],["12-09",-2297.69,691875],["12-11",-2387.89,692630],["12-14",368.38,693412],["12-15",-4374.49,694151],["12-17",-3746.78,694926],["12-18",-10.24,695590],["12-21",1260.54,696391],["12-22",117.54,697077],["12-23",501.06,697757],["12-24",1047.02,698369],["12-25",-1654.11,698915],["12-28",-10.39,699662],["12-29",5633.42,700274]],
+ 'BTC ETF':[["11-30",-423.5],["12-01",-314.4],["12-02",190.2],["12-03",-715.6],["12-04",-535.7],["12-07",214],["12-08",418.2],["12-09",177.1],["12-10",-40.8],["12-11",-197.2],["12-14",-293.2],["12-15",-250.8],["12-16",-281.6],["12-17",-89.4],["12-18",12.6],["12-21",-216.6],["12-22",-77.3],["12-23",19.8],["12-24",281.7],["12-28",147.8]],
+ 'Gold ETF':[["10-02",1818.4,"https://www.gold.org/download/file/21217/WMM_5_Oct_2026_Out_of_the_ordinary.pdf"],["10-09",592.8,"https://www.gold.org/download/file/21255/WMM_13_Oct_2026_Pricing_fiscal_risk.pdf"],["10-16",1916,"https://www.gold.org/download/file/21288/WMM_19_Oct_2026_Bonds_back_in_the_room.pdf"],["10-23",-1199.2,"https://www.gold.org/download/file/21299/WMM_26_Oct_2026_Chill_and_boom.pdf"],["10-30",215.2,"https://www.gold.org/download/file/21327/WMM_2_Nov_2026_Leveraged_Repricers.pdf"],["11-06",-1209.9,"https://www.gold.org/download/file/21370/WMM_9_Nov_2026_Surprise_surprise.pdf"],["11-13",673.3,"https://www.gold.org/download/file/21386/WMM_16_Nov_2026_Waller_the_Dollar.pdf"],["11-20",-2149,"https://www.gold.org/download/file/21413/WMM-23-Nov-2026-AI-reckoning.pdf"],["11-27",-1084.6,"https://www.gold.org/download/file/21448/WMM_30_Nov_2026_Dollar%20done...for_now.pdf"],["12-11",727.5,"https://www.gold.org/download/file/21479/WMM_14_Dec_2026_False_claims.pdf"],["12-18",535.9,"https://www.gold.org/download/file/21490/WMM_21_Dec_2026_Twice_the_fun.pdf"]],
+ 'US Equity':[["11-18",38004,6],["11-24",-639,5],["12-02",7038,7],["12-09",1800,6],["12-16",-3586,6]]
+}
+function flowFreq(r){
+ const days=(Date.parse(r.end)-Date.parse(r.start))/86400000+1
+ return days===1?'D':days>=4&&days<=8?'W':days>=28&&days<=31?'M':''
+}
+function flowLedger(report,prev,keep=false){
+ const db={},latest={}
+ for(const name of flowMarkets)db[name]={}
+ function add(r){
+  if(!r||!flowMarkets.includes(r.name)||!validDay(r.start)||!validDay(r.end)||!validDay(r.asOf)||
+     r.asOf>report.date||r.end>r.asOf||!Number.isFinite(r.value)||r.ccy!==(r.name==='SET'?'THB':'USD')||
+     !['actual','estimate'].includes(r.kind)||!/^https:\/\/[^\s]+$/.test(r.url))return
+  const f=flowFreq(r)
+  if(!(r.name==='Gold ETF'?['W','M']:r.name==='US Equity'?['W']:['D']).includes(f))return
+  if(f==='D'&&[0,6].includes(new Date(r.end).getUTCDay()))return
+  if(f==='D'&&r.name==='SET'&&setSession(r.end,report.setCalendar)===false)return
+  if(f==='D'&&r.name==='BTC ETF'&&report.nyseCalendar?.[r.end.slice(0,4)]?.closed?.includes(r.end.slice(5)))return
+  if(f==='M'&&(!r.start.endsWith('-01')||new Date(Date.parse(r.end)+86400000).getUTCDate()!==1))return
+  const bucket=db[r.name][f]??={},prior=bucket[r.end]
+  if(prior&&(prior.kind==='actual'&&r.kind!=='actual'||r.kind===prior.kind&&r.asOf<prior.asOf))return
+  if(prior&&prior.value===r.value&&prior.kind===r.kind){
+   bucket[r.end]={...r,asOf:prior.asOf}
+  }else bucket[r.end]=prior?{...r,revised:true}:r
  }
- // Public source snapshots for the rollout edition. Never backdate these into older reports.
  if(report.date>='2026-12-29'){
-  for(const [name,start,end,value,kind,url] of [
-   ['US Equity','2026-12-10','2026-12-16',-3586,'estimate','https://www.ici.org/research/stats/combined_flows'],
-   ['BTC ETF','2026-12-28','2026-12-28',147.8,'actual','https://farside.co.uk/bitcoin-etf-flow-all-data/'],
-   ['Gold ETF','2026-12-14','2026-12-18',535.9,'estimate','https://www.goodman-macro.com/en/articles/20261223-commodities/']
-  ])add({name,start,end,value,kind,url,ccy:'USD',asOf:'2026-12-29'})
+  for(const [name,rows] of Object.entries(flowSeed))for(const [md,value,ref] of rows){
+   const end='2026-'+md,offset=name==='Gold ETF'?4:name==='US Equity'?ref:0
+   const url=name==='SET'?'https://www.infoquest.co.th/2026/'+ref:name==='BTC ETF'?'https://farside.co.uk/bitcoin-etf-flow-all-data/':name==='US Equity'?'https://www.ici.org/research/stats/combined_flows':ref
+   add({name,start:new Date(Date.parse(end)-86400000*offset).toISOString().slice(0,10),end,value,url,kind:offset?'estimate':'actual',ccy:name==='SET'?'THB':'USD',asOf:'2026-12-29'})
+  }
  }
- for(const name of flowMarkets)add(prior?.[name])
- if(report.flowLatest&&prior===report.flowLatest)return result
- const refs=report.Macro.source.trim().split(/\s+/)
- const line=report.Macro.facts.match(/^\s*\[FlowData\][ \t]+([^\n]+)/m)?.[1]
- for(const item of (line||'').split(';')){
-  try{
-   const [r]=flowRecords(item.trim(),report.date,refs)
-   if(!r)continue
-   const [,start,end]=item.split('|').map(v=>v.trim())
-   add({name:r.name,start,end,value:r.value,kind:r.kind,ccy:r.ccy,url:refs[Number(r.ref.slice(1))-1],asOf:report.date})
-  }catch{} // One malformed row in an archived edition must not hide the other markets.
+ function read(doc){
+  if(!doc?.Macro?.facts)return
+  const refs=doc.Macro.source.trim().split(/\s+/)
+  const line=doc.Macro.facts.match(/^\s*\[FlowData\][ \t]+([^\n]+)/m)?.[1]
+  for(const item of (line||'').split(';')){
+   try{
+    const [r]=flowRecords(item.trim(),doc.date,refs)
+    if(!r)continue
+    const [,start,end]=item.split('|').map(x=>x.trim())
+    add({name:r.name,start,end,value:r.value,kind:r.kind,ccy:r.ccy,url:refs[Number(r.ref.slice(1))-1],asOf:doc.date})
+   }catch{} // Skip unusable rows in older reports.
+  }
  }
- return result
+ if(!prev?.flowHistory)read(prev)
+ for(const doc of [prev,report]){
+  if(!doc)continue
+  for(const name of flowMarkets){
+   add(doc.flowLatest?.[name])
+   for(const rows of Object.values(doc.flowHistory?.[name]||{}))if(Array.isArray(rows))rows.forEach(add)
+  }
+ }
+ if(!keep&&!report.flowHistory)read(report)
+ for(const name of flowMarkets){
+  for(const [f,dict] of Object.entries(db[name])){
+   const rows=Object.values(dict).sort((a,b)=>a.end.localeCompare(b.end)).slice(f==='D'?-20:-12)
+   db[name][f]=rows
+   const last=rows.at(-1)
+   if(!latest[name]||latest[name].end<last.end||latest[name].end===last.end&&f==='W')latest[name]=last
+  }
+ }
+ return {flowHistory:db,flowLatest:latest}
+}
+function flowAdjacent(a,b,report){
+ const f=flowFreq(a),gap=(Date.parse(b.end)-Date.parse(a.end))/86400000
+ if(a.name!==b.name||f!==flowFreq(b)||gap<=0||a.end>=b.start)return false
+ if(f==='W')return gap>=5&&gap<=9
+ if(f==='M')return Date.parse(b.start)-Date.parse(a.end)===86400000
+ if(gap>10)return false
+ for(let t=Date.parse(a.end)+86400000;t<Date.parse(b.end);t+=86400000){
+  if([0,6].includes(new Date(t).getUTCDay()))continue
+  const d=new Date(t).toISOString().slice(0,10)
+  if(a.name==='SET'){if(setSession(d,report.setCalendar)!==false)return false}
+  else{
+   const dates=report.nyseCalendar?.[d.slice(0,4)]?.closed
+   if(!(dates?dates.includes(d.slice(5)):d==='2026-12-25'))return false
+  }
+ }
+ return true
+}
+// Editorial filter, not a statistical test. Use absolute flows to avoid near-zero denominators.
+function flowChange(rows,report){
+ if(rows.length<4)return null
+ const b=rows.at(-1),a=rows.at(-2),f=flowFreq(b)
+ if(b.asOf!==report.date||b.revised)return null
+ if((Date.parse(report.date)-Date.parse(b.end))/86400000>({D:5,W:14,M:45})[f])return null
+ const base=[]
+ for(let i=rows.length-2;i>=0&&base.length<10;i--){
+  if(rows[i].kind!==b.kind||!flowAdjacent(rows[i],rows[i+1],report))break
+  base.push(Math.abs(rows[i].value))
+ }
+ if(base.length<3)return null
+ base.sort((x,y)=>x-y)
+ const m=(base[Math.floor((base.length-1)/2)]+base[Math.floor(base.length/2)])/2
+ const old=Math.abs(a.value),now=Math.abs(b.value),delta=Math.abs(b.value-a.value)
+ if(!m||!old||delta<m*0.6)return null
+ if(a.value*b.value<0)return now>=m?{tone:b.value>0?'in':'out',text:b.value>0?'พลิกเป็นซื้อสุทธิ':'พลิกเป็นขายสุทธิ'}:null
+ if(old>=m&&now<=old*0.4)return {tone:'ease',text:(a.value<0?'แรงขายลดลง ':'แรงซื้อลดลง ')+((1-now/old)*100).toFixed(1)+'%'}
+ if(now>=m*1.5&&now>=old*2)return {tone:b.value>0?'in':'out',text:b.value>0?'แรงซื้อเพิ่มขึ้น':'แรงขายเพิ่มขึ้น'}
+ return null
 }
 function flowRecords(raw,day,refs){
  const rows=[],seen=new Set()
@@ -1238,8 +1341,49 @@ function parseFlows(raw,asOf){
  }
  return rows
 }
+const flowAmount=v=>v.toLocaleString('en-US',{signDisplay:'exceptZero',maximumFractionDigits:6})
+const flowDate=d=>d.slice(8)+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+d.slice(5,7)-1]+' '+d.slice(0,4)
+function flowChart(rows,f){
+ const high=Math.max(0,...rows.map(r=>r.value)),low=Math.min(0,...rows.map(r=>r.value))
+ const factor=100/(high-low||1),zero=high===low?50:high*factor
+ let gap=false
+ const bars=rows.map((r,i)=>{
+  const v=r.value,h=Math.max(v===0?0:1.4,Math.abs(v)*factor)
+  const missing=i>0&&!flowAdjacent(rows[i-1],r,data)
+  gap ||= missing
+  return (missing?'<i class="ffGap" aria-label="ข้อมูลไม่ต่อเนื่อง"></i>':'')+
+   '<button type="button" data-ff-index="'+i+'" aria-pressed="'+(i===rows.length-1)+'" aria-label="'+flowDate(r.end)+' '+flowAmount(v)+' ล้าน '+r.ccy+'"><i class="'+(v<0?'sell':'buy')+'" style="height:'+h+'px;top:'+(6+zero-(v>0?h:0))+'px"></i></button>'
+ }).join('')
+ const stamp=r=>r.start===r.end?flowDate(r.end):flowDate(r.start)+' – '+flowDate(r.end)
+ return '<div class="ffGraph"><small>'+rows.length+({D:' วันซื้อขาย',W:' สัปดาห์',M:' เดือน'})[f]+' · ล้าน '+rows[0].ccy+'</small>'+
+ '<div class="ffBars" style="--zero:'+(zero+6)+'px">'+bars+'</div>'+
+ '<div class="ffEnds"><small>'+flowDate(rows[0].end)+'</small><small>'+flowDate(rows.at(-1).end)+'</small></div>'+
+ (gap?'<small>เส้นประ = งวดข้อมูลขาดช่วง</small>':'')+
+ '<div class="ffPick"><button type="button" data-ff-step="-1" aria-label="งวดก่อนหน้า" '+(rows.length===1?'disabled':'')+'>‹</button><div aria-live="polite">'+
+ rows.map((r,i)=>'<div data-ff-read="'+i+'" '+(i===rows.length-1?'':'hidden')+'><small>'+stamp(r)+'</small><b class="'+(r.value<0?'sell':r.value>0?'buy':'')+'">'+flowAmount(r.value)+' ล้าน '+r.ccy+'</b><small>'+(r.kind==='estimate'?'ประมาณการ':'ยอดรายงาน')+' · <a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">ต้นทาง ↗</a></small></div>').join('')+
+ '</div><button type="button" data-ff-step="1" aria-label="งวดถัดไป" disabled>›</button></div></div>'
+}
+function flowExtras(r,ledger){
+ const f=flowFreq(r),rows=ledger[f],change=flowChange(rows,data)
+ const old=rows.at(-2),flip=old&&old.value*r.value<0
+ const hint=change?'<div class="ffNote '+change.tone+'"><b>'+change.text+'</b><small>'+flowAmount(old.value)+' → '+flowAmount(r.value)+' ล้าน '+r.ccy+'</small>'+
+ (flip?'<small>เปลี่ยนทิศในงวดล่าสุด · รอดูความต่อเนื่อง</small>':change.tone==='ease'&&r.value?'<small>ยัง'+(r.value<0?'ขาย':'ซื้อ')+'สุทธิ</small>':'')+'</div>':''
+ const panes=[f,...Object.keys(ledger).filter(k=>k!==f)].map(k=>flowChart(ledger[k],k))
+ return hint+'<details class="ffMore"><summary><span>ดูกราฟย้อนหลัง</span><span>ย่อกราฟย้อนหลัง</span></summary>'+panes.join('')+'</details>'
+}
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-ff-index],[data-ff-step]')
+ if(!btn)return
+ const el=btn.closest('.ffGraph'),bars=[...el.querySelectorAll('[data-ff-index]')]
+ const pos=btn.dataset.ffIndex!==undefined?+btn.dataset.ffIndex:bars.findIndex(b=>b.getAttribute('aria-pressed')==='true')+Number(btn.dataset.ffStep)
+ if(!bars[pos])return
+ bars.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===pos)))
+ el.querySelectorAll('[data-ff-read]').forEach((d,i)=>{d.hidden=i!==pos})
+ el.querySelector('[data-ff-step="-1"]').disabled=pos===0
+ el.querySelector('[data-ff-step="1"]').disabled=pos===bars.length-1
+})
 function flowLatestView(){
- const current=latestFlows(data,data.flowLatest)
+ const {flowLatest:current,flowHistory}=flowLedger(data)
  const scope={'SET':'ต่างชาติ · ไม่รวม mai','US Equity':'กองทุนหุ้นสหรัฐฯ · ICI Domestic','BTC ETF':'Spot Bitcoin ETF สหรัฐฯ','Gold ETF':'ETF ทองคำทั่วโลก'}
  const date=d=>d.slice(8)+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+d.slice(5,7)-1]+' '+d.slice(0,4)
  return '<div class="flowGrid">'+flowMarkets.map(name=>{
@@ -1250,11 +1394,11 @@ function flowLatestView(){
   const period=daily?date(r.end):(r.start.slice(0,7)===r.end.slice(0,7)?r.start.slice(8):date(r.start))+'–'+date(r.end)
   const amount=r.value.toLocaleString('en-US',{signDisplay:'exceptZero',maximumFractionDigits:6})
   const tone=r.value<0?'out':r.value>0?'in':'flat'
-  const carried=r.asOf<data.date?' · ยอดเดิมจาก '+date(r.asOf):''
+  const carried=r.revised?' · ปรับปรุงยอด':r.name==='SET'&&data.date==='2026-12-29'&&r.end===data.date?' · หลังปิดตลาด':r.asOf<data.date?' · ยอดเดิมจาก '+date(r.asOf):''
   return '<section class="flowTile" data-market="'+name+'"><div><b>'+name+'</b><span>'+frequency+'</span></div>'+
    '<small>'+scope[name]+'</small><strong class="'+tone+'">'+amount+' <span>ล้าน '+r.ccy+'</span></strong>'+
    '<div class="flowPeriod">'+period+'</div><small>'+(r.kind==='estimate'?'ประมาณการ':'ยอดรายงาน')+carried+
-   ' · <a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">ต้นทาง ↗</a></small></section>'
+   ' · <a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">ต้นทาง ↗</a></small>'+flowExtras(r,flowHistory[name])+'</section>'
  }).join('')+'</div>'
 }
 function flowView(){
@@ -1279,9 +1423,7 @@ function flowView(){
  }).join('')
  if(data.date<'2026-12-29'&&!data.flowLatest)return rbCard('Net fund flow',(body||sub('ยังไม่มีข้อมูลที่ตรวจสอบได้'))+
  tools(...(raw?[chip('inspect:Flow','ตรวจงวดและยอด')]:[]),chip('go:12','ดู Scenario')))
- const history=body&&(!structured||amounts.some((r,i)=>amounts.some((t,j)=>i!==j&&r.name===t.name)))?
-  '<details class="flowHistory"><summary>ดูงวดในรายงานฉบับนี้</summary>'+body+'</details>':''
- return rbCard('Net fund flow',flowLatestView()+sub('งวดล่าสุดที่ยืนยันได้ของแต่ละตลาด · ต่างงวดหรือต่างสกุลเงินไม่ควรเทียบยอดโดยตรง')+history+
+ return rbCard('Net fund flow',flowLatestView()+sub('งวดล่าสุดที่ยืนยันได้ของแต่ละตลาด · ต่างงวดหรือต่างสกุลเงินไม่ควรเทียบยอดโดยตรง')+
  tools(...(raw?[chip('inspect:Flow','ตรวจงวดและยอด')]:[]),chip('go:12','ดู Scenario')))
 }
 function sensitivity(c){
@@ -2100,7 +2242,7 @@ function rnFeature(code,rows){
   const html=flowView()
   // Structured periods and amounts already appear in the chart. Keep prose
   // in the reader, or on the page if the chart lacks context or fails.
-  const skip=html.includes('class="rbSeries"')&&find('Divergence')&&find('Risk')&&!data.evidenceNotes?.Macro?.Flow?.length
+  const skip=(html.includes('class="rbSeries"')||html.includes('class="flowGrid"'))&&find('Divergence')&&find('Risk')&&!data.evidenceNotes?.Macro?.Flow?.length
   return {html,used:skip?['Flow']:[]}
  }
  if(code==='20'){
