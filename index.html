@@ -2368,6 +2368,47 @@ function followResearchLink(event){
  workspace(false)
  tradeJump.focus({preventScroll:true})
 }
+function cycleResearchTab(step){
+ const count=nav[page].length
+ action('tab:'+((tabs[page]+step+count)%count))
+}
+{
+ const editing='input,textarea,select,[contenteditable],[role="slider"],[role="textbox"],[role="combobox"],[role="spinbutton"]'
+ const available=()=>hybridPhone.matches&&data&&desk.hidden&&chooser.hidden&&modal.hidden&&
+  !document.querySelector('dialog[open]')&&!document.activeElement?.closest(editing)&&!getSelection()?.toString()
+ let swipe=null
+ const cancel=()=>{swipe=null}
+ window.addEventListener('touchstart',e=>{
+  cancel()
+  if(e.touches.length!==1||!main.contains(e.target)||!available()||e.target.closest(editing))return
+  const t=e.touches[0]
+  if(t.clientX<30||t.clientX>innerWidth-30)return
+  for(let el=e.target;el!==main;el=el.parentElement){
+   if(el.scrollWidth>el.clientWidth+1&&/auto|scroll/.test(getComputedStyle(el).overflowX))return
+  }
+  swipe={id:t.identifier,x:t.clientX,y:t.clientY,top:main.scrollTop,tab:current()}
+ },{passive:true})
+ main.addEventListener('touchmove',e=>{
+  if(!swipe)return
+  const t=e.touches[0]
+  const dy=Math.abs(t.clientY-swipe.y)
+  // Once a vertical scroll starts, a sideways finish must not switch tabs.
+  if(e.touches.length!==1||dy>10&&dy>=Math.abs(t.clientX-swipe.x))cancel()
+ },{passive:true})
+ main.addEventListener('touchcancel',cancel)
+ main.addEventListener('touchend',e=>{
+  const s=swipe
+  cancel()
+  if(!s||e.touches.length||!available()||current()!==s.tab||Math.abs(main.scrollTop-s.top)>4)return
+  const t=e.changedTouches[0],dx=t.clientX-s.x
+  if(t.identifier!==s.id||Math.abs(dx)<55||Math.abs(dx)<2*Math.abs(t.clientY-s.y))return
+  if(e.cancelable)e.preventDefault()
+  const step=dx<0?1:-1
+  cycleResearchTab(step)
+  if(matchMedia('(prefers-reduced-motion:no-preference)').matches)
+   main.animate([{transform:'translateX('+step*16+'px)'},{transform:'translateX(0)'}],150)
+ },{passive:false})
+}
 // Same-origin Dashboard receives its own number keys. Only the OS owns Backquote.
 function workspaceKey(event){
  const cycle=event.key==='Tab'&&desk.hidden&&!!data
@@ -2389,8 +2430,7 @@ function workspaceKey(event){
   const el=document.activeElement
   if(el?.closest('main a,main button,main summary,form'))return
   event.preventDefault()
-  const count=nav[page].length
-  action('tab:'+((tabs[page]+(event.shiftKey?count-1:1))%count))
+  cycleResearchTab(event.shiftKey?-1:1)
   return
  }
  event.preventDefault()
