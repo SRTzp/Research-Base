@@ -1514,7 +1514,6 @@ function stockInput(x){
 
 function specific(){
  const k=current()
- archiveInsights()
  if(k==='01')return rnEdition(k)+autoFeed()
  if(k==='40')return rnEdition(k)+eventPanel()
  if(k==='42')return rnEdition(k)+engineMemory()+quickReview()+memory()
@@ -1537,6 +1536,14 @@ function specific(){
  if(k==='41')body+=tools(chip('save','เก็บไอเดีย'))
  return body
 }
+function renderTabContent(container){
+ const date=new Date(Date.now()+25200000).toISOString().slice(0,10)
+ const stamp=(data.date===date?'อัปเดต ':'ฉบับล่าสุด '+data.date+' · ')+new Date(data.saved).toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'})+' ICT'
+ container.innerHTML=(route>=0?pathway():'')+'<div class="time"><small id="state">'+esc(issue||stamp)+'</small>'+b('sync','↻ Sync','pathlink')+(route<0?b('routes','Workflows ⌄','pathlink'):'')+(hybridPhone.matches?b('guide','Guide','help')+'</div>':'</div>'+b('guide','<span>'+esc(askHere())+'</span><em>Guide</em>','purpose'))+specific()+nextStep()
+ container.querySelector('#state').dataset.stamp=stamp
+ if(hybridPhone.matches)container.querySelector('.help').setAttribute('aria-label','Guide · '+askHere())
+ annotate(container)
+}
 function render(reset=true){theme()
  if(desk.hidden&&data)rememberNavigation()
  if(desktopMedia.matches){deskLine.querySelector('.time')?.remove();desktopNodes=null}
@@ -1547,12 +1554,9 @@ function render(reset=true){theme()
  if(!data){main.innerHTML=needsPair?section('Private Sync',controls):section('Research Base',p(issue||'กำลังโหลดรายงานล่าสุด…')+b('sync','Sync','primary'));return}
  if(route>=0&&!pathsToTake[route][1].includes(current()))route=-1
  if(route>=0)indexInRoute=pathsToTake[route][1].indexOf(current())
- const date=new Date(Date.now()+25200000).toISOString().slice(0,10)
- const stamp=(data.date===date?'อัปเดต ':'ฉบับล่าสุด '+data.date+' · ')+new Date(data.saved).toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'})+' ICT'
- main.innerHTML=(route>=0?pathway():'')+'<div class="time"><small id="state">'+esc(issue||stamp)+'</small>'+b('sync','↻ Sync','pathlink')+(route<0?b('routes','Workflows ⌄','pathlink'):'')+(hybridPhone.matches?b('guide','Guide','help')+'</div>':'</div>'+b('guide','<span>'+esc(askHere())+'</span><em>Guide</em>','purpose'))+specific()+nextStep()
- $('#state').dataset.stamp=stamp
- if(hybridPhone.matches)main.querySelector('.help').setAttribute('aria-label','Guide · '+askHere())
- annotate(main);arrangeReport();main.scrollTop=reset?0:y
+ archiveInsights()
+ renderTabContent(main)
+ arrangeReport();main.scrollTop=reset?0:y
 }
 async function forgetDevice(){
  if(loading){toast('รอให้ Sync เสร็จแล้วลองอีกครั้ง');return}
@@ -2368,9 +2372,12 @@ function followResearchLink(event){
  workspace(false)
  tradeJump.focus({preventScroll:true})
 }
-function cycleResearchTab(step){
+function adjacentTab(step){
  const count=nav[page].length
- action('tab:'+((tabs[page]+step+count)%count))
+ return (tabs[page]+step+count)%count
+}
+function cycleResearchTab(step){
+ action('tab:'+adjacentTab(step))
 }
 {
  const editing='input,textarea,select,[contenteditable],[role="slider"],[role="textbox"],[role="combobox"],[role="spinbutton"]'
@@ -2379,21 +2386,55 @@ function cycleResearchTab(step){
  let swipe=null
  const surface=$('#app')
  const motionAllowed=()=>matchMedia('(prefers-reduced-motion:no-preference)').matches
- let settling
- function settle(offset){
-  settling?.cancel()
-  if(motionAllowed()&&offset)
-   settling=main.animate([{translate:offset+'px'},{translate:'0px'}],{duration:110,easing:'ease-out'})
+ let finishSlide
+ function mountPane(pane){
+  pane.inert=true
+  pane.setAttribute('aria-hidden','true')
+  pane.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
+  Object.assign(pane.style,{position:'absolute',pointerEvents:'none',overflow:'hidden',
+   left:main.offsetLeft+'px',top:main.offsetTop+'px',width:main.offsetWidth+'px',height:main.offsetHeight+'px'})
+  surface.append(pane)
+ }
+ function preview(step){
+  const pane=document.createElement('main')
+  // Render synchronously without committing navigation, archiving or changing model inputs.
+  const saved=[tabs[page],route,stockKey,stockCase,stockChanges]
+  try{
+   tabs[page]=adjacentTab(step)
+   route=-1
+   renderTabContent(pane)
+  }finally{
+   [tabs[page],route,stockKey,stockCase,stockChanges]=saved
+  }
+  mountPane(pane)
+  return pane
+ }
+ function settle(pane,from,to,side){
+  const timing={duration:Math.min(220,120+Math.abs(to-from)*.3),easing:'cubic-bezier(.22,.72,.22,1)'}
+  const slide=(el,x,y)=>el.animate([{translate:x+'px'},{translate:y+'px'}],timing)
+  const front=slide(main,from,to),back=slide(pane,from+side,to+side)
+  const finish=()=>{
+   if(finishSlide!==finish)return
+   finishSlide=null
+   front.cancel()
+   back.cancel()
+   pane.remove()
+  }
+  finishSlide=finish
+  front.onfinish=front.oncancel=finish
  }
  function cancel(){
-  if(swipe?.dragging){
-   main.style.translate=''
-   settle(swipe.offset)
-  }
+  const s=swipe
   swipe=null
+  if(!s?.pane)return
+  main.style.translate=''
+  if(s.offset&&motionAllowed())settle(s.pane,s.offset,0,s.side)
+  else s.pane.remove()
  }
+ window.addEventListener('resize',()=>{cancel();finishSlide?.()})
  window.addEventListener('touchstart',e=>{
   cancel()
+  finishSlide?.()
   const region=e.target.closest?.('#app > main,#app > .tabs')
   if(e.touches.length!==1||!region||!available()||e.target.closest(editing))return
   const t=e.touches[0]
@@ -2414,11 +2455,19 @@ function cycleResearchTab(step){
    if(dx<6||dx<2*dy)return
    swipe.dragging=true
    swipe.animate=motionAllowed()
-   settling?.cancel()
+   swipe.width=main.offsetWidth
   }
   if(e.cancelable)e.preventDefault()
   if(swipe.animate){
-   swipe.offset=28*Math.tanh((t.clientX-swipe.x)/60)
+   const step=t.clientX<swipe.x?1:-1
+   if(swipe.step!==step){
+    swipe.pane?.remove()
+    swipe.pane=preview(step)
+    swipe.step=step
+    swipe.side=step*swipe.width
+   }
+   swipe.offset=t.clientX-swipe.x
+   swipe.pane.style.translate=(swipe.offset+swipe.side)+'px'
    main.style.translate=swipe.offset+'px'
   }
  },{passive:false})
@@ -2433,8 +2482,14 @@ function cycleResearchTab(step){
   swipe=null
   main.style.translate=''
   const step=dx<0?1:-1
+  s.pane?.remove()
+  if(!s.animate||!motionAllowed())return cycleResearchTab(step)
+  const outgoing=main.cloneNode(true)
+  mountPane(outgoing)
+  outgoing.scrollTop=s.top
   cycleResearchTab(step)
-  settle(step*12)
+  const side=step*s.width
+  settle(outgoing,side+(s.step===step?s.offset:0),0,-side)
  },{passive:false})
 }
 // Same-origin Dashboard receives its own number keys. Only the OS owns Backquote.
