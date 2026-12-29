@@ -670,6 +670,53 @@ rb-term.term:focus-visible{outline:2px solid #087665;outline-offset:2px}
 #gloss .glossExample{margin-top:12px;background:#edf7f5;border-radius:12px;padding:12px 14px}
 #gloss .glossExample b{font-size:14px;color:#086458}
 #gloss .glossExample p{margin:4px 0 0;line-height:1.55}
+/* Phone edition. #size switches both type scales on this device only. */
+@media (pointer:coarse) and (max-width:959px){
+ body{--edition-text:18px;--editorial-text:19px}
+ body.rnBalanced{--edition-text:17px;--editorial-text:18px}
+ #app .rnMagazine{display:block;background:white;border-radius:19px}
+ #app .rnMagazine .rnHead{position:relative;padding:17px 16px 44px;background:#102d46}
+ #app .rnMagazine .rnHead svg{position:absolute;bottom:0;left:0;width:100%;height:69px;pointer-events:none}
+ #app .rnMagazine .rnHead h2{font-size:calc(var(--edition-text) + 5px);position:relative;text-wrap:initial}
+ #app .rnMagazine .rnHead em{font-size:20px;color:white}
+ #app .rnMagazine .rnHead small{font-size:11px;color:#a8e4da}
+ #app .rnMagazine .rnHead>div{flex-wrap:wrap}
+ #app .rnOpen{position:absolute;inset:0;width:100%;height:100%;background:none;border:0}
+ #app .rnMagazine .rnSpread{padding:14px 16px 16px;gap:14px}
+ #app .rnMagazine .rnData{padding:0 0 12px;margin:0}
+ #app .rnMagazine .rnStats small,#app .rnMagazine .rnCaption{font-size:calc(var(--edition-text) - 4px)}
+ #app .rnMagazine .rnStats strong,#app .rnEdition .rnSpread p,#app .rnEdition .rnData>.rbLink span,#app .rnTeaser span{font-size:var(--edition-text);line-height:1.65}
+ #app .rnMagazine .rnRead{border-radius:13px;background:#12334f;color:white;display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 16px;min-height:46px;font-size:16px}
+ #app .rnTeaser,#app .rnExtra{display:block;width:100%;text-align:left;background:white;color:#142c45;border-radius:16px;padding:14px 16px;margin:0 0 12px;overflow-wrap:anywhere}
+ #app .rnTeaser b{display:flex;justify-content:space-between;color:#6443a0;font-size:calc(var(--edition-text) - 1px);margin-bottom:4px}
+ #app .rnTeaser.rnWatch b{color:#965610}
+ #app .rnTeaser span{display:block;color:inherit}
+ #app .rnTeaser.rnWatch{border:0}
+ #app .rnExtra .rnPair{margin:0;border:none;padding:0}
+ #paper,#paper .scrolltext,#paper .story{background:white;color:#142c45}
+ #paper .readerbar{position:relative;grid-template-columns:1fr minmax(0,108px) 1fr;padding-top:calc(env(safe-area-inset-top) + 14px)}
+ #paper .readerbar .rnGrip{position:absolute;top:env(safe-area-inset-top);left:20%;width:60%;height:16px;touch-action:none}
+ #paper .rnGrip:after{content:"";display:block;margin:6px auto;width:36px;height:4px;background:#bcc9d1;border-radius:4px}
+ #paper .readerbar button:focus:not(:focus-visible){outline:none}
+ #paper .readerbar button{justify-self:start}
+ #paper .readerbar button:last-child{justify-self:end}
+ #paper #jump{font-size:16px;text-align:center;padding:0 4px;background:white;color:#143753}
+ #paper .scrolltext:focus{outline:none}
+ #paper .story{padding:19px 20px calc(42px + env(safe-area-inset-bottom))}
+ #paper .story .kicker{font-size:11px;letter-spacing:1px;color:#006e69}
+ #paper .story h2{font:700 calc(var(--editorial-text) + 6px)/1.42 system-ui;letter-spacing:-.5px;margin:6px 0 18px}
+ #paper .story article{background:none;padding:0;margin:0 0 20px;border:none}
+ #paper .story article h3{font-size:var(--editorial-text);line-height:1.5;margin:0 0 5px;color:#006e69;text-decoration:none}
+ #paper .story .ai h3{color:#6443a0}
+ #paper .story .watch h3{color:#965610}
+ #paper .story h3 span,#paper .story article[data-part="Morning"]:first-of-type h3{display:none}
+ #paper .story article p{font-size:var(--editorial-text);line-height:1.68;margin:0}
+ #paper .story article p+p{margin-top:10px}
+ #paper .story article p:has(+.proof){display:inline}
+ #paper .story .proof{display:inline-block;margin:0 0 0 6px;padding:0;border:none;max-width:100%;vertical-align:baseline}
+ #paper .story .proof[open]{display:block;margin:4px 0}
+ #paper .story .proof summary{font-size:calc(var(--editorial-text) - 3px);color:#006e69;font-weight:550;padding:6px 0;min-height:36px}
+}
 </style>
 <button id="switch" aria-label="สลับแอป" aria-controls="chooser" aria-expanded="false"><i></i></button>
 <div id="curtain" hidden></div>
@@ -1907,6 +1954,10 @@ function rnMarket(){
  const body=cells.filter(([,x])=>Number.isFinite(x)).map(([label,x])=>'<div><small>'+esc(label)+'</small><strong>'+esc(x.toLocaleString('en-US',{maximumFractionDigits:6}))+'</strong></div>').join('')
  return body?'<div class="rnCaption">'+esc(v.sym+' · '+v.currency)+'</div><div class="rnStats">'+body+'</div>':''
 }
+function editionTape(tape=engineData().tape||[]){
+  if(tape.length)return '<div class="rnStats">'+tape.slice(0,2).map(x=>'<div><small>'+esc(x.id+' · '+x.date)+'</small><strong>'+esc(x.value+' '+x.unit)+'</strong></div>').join('')+'</div>'
+  return ''
+}
 function rnFeature(code,rows){
  const find=k=>rows.find(x=>x.k===k)
  const pair=(a,b,left,right,kind='')=>{
@@ -1914,9 +1965,7 @@ function rnFeature(code,rows){
   return {html:'<div class="rnPair '+kind+'">'+[[a,left],[b,right]].map(([k,label])=>'<div><b>'+label+'</b>'+rnCopy(cur(),[find(k)])+'</div>').join('')+'</div>',used:[a,b]}
  }
  if(code==='00'){
-  const tape=engineData().tape||[]
-  if(tape.length)return {html:'<div class="rnStats">'+tape.slice(0,2).map(x=>'<div><small>'+esc(x.id+' · '+x.date)+'</small><strong>'+esc(x.value+' '+x.unit)+'</strong></div>').join('')+'</div>'+upcoming()}
-  return {html:upcoming()}
+  return {html:editionTape()+upcoming()}
  }
  if(code==='10')return {html:regimePanel()}
  if(code==='11'){
@@ -1936,10 +1985,42 @@ function rnFeature(code,rows){
  }
  if(code==='41')return pair('Asset','Impact','สินทรัพย์ที่เกี่ยวข้อง','ผลกระทบที่ประเมิน','rnSteps')
 }
+// Balanced is an optional local preference, separate from the report and Sync.
+function phoneType(balanced){
+ document.body.classList.toggle('rnBalanced',balanced)
+ if(!hybridPhone.matches)return
+ const size=paper.querySelector('#size')
+ if(size){
+  size.textContent=balanced?'ก / ก+':'ก− / ก'
+  size.setAttribute('aria-label',balanced?'ใช้ Comfortable 18/19 px':'ใช้ Balanced 17/18 px')
+ }
+}
+try{if(hybridPhone.matches&&localStorage.getItem('rb.phone.type')==='balanced')document.body.classList.add('rnBalanced')}catch{}
+
+function phoneEdition(code,s,title,date,out,watch,feature){
+ const landscape='<svg viewBox="0 0 360 86" preserveAspectRatio="none" aria-hidden="true"><circle cx="310" cy="59" r="24" fill="#ffd193"/><path fill="#19516b" d="M0 60L72 44 128 55 230 27 280 58 360 34V86H0Z"/><path fill="#278585" d="M0 81L89 51 147 73 252 47 300 63 360 46V86H0Z"/><path fill="#72c9b8" d="M0 75L80 69 152 81 240 64 298 75 360 58V86H0Z"/></svg>'
+ const head='<div class="rnHead">'+landscape+'<div><em>Research Notes</em><small>'+esc(date)+'</small></div><h2>'+esc(title)+'</h2><button class="rnOpen" data-a="inspect:full" aria-label="อ่านฉบับเต็ม"></button></div>'
+ const lead=code==='00'?(out.find(r=>r.k==='Morning')||out[0]):out[0]
+ // Keep verification warnings visible even when the full text lives in Reader.
+ const rows=out.filter(r=>r===lead||data.evidenceNotes?.[pages[page]]?.[r.k]?.length)
+ const copy=rnCopy(s,rows,feature?.used)
+ const read=b('inspect:full','อ่านฉบับเต็ม <span aria-hidden="true">→</span>','rnRead')
+ const dataBlock=feature?.html||''
+ const tape=engineData().tape||[]
+ const metrics=code==='00'?editionTape(tape):code==='10'?editionTape(tape.filter(x=>['US10Y','Brent'].includes(x.id)).reverse()):code==='20'?dataBlock:''
+ const teaser=(k,label,value)=>value&&rnKey(value)!==rnKey(lead?.v||'')?
+  b('inspect:'+k,'<b>'+label+'<i aria-hidden="true">›</i></b><span>'+esc(value)+'</span>','rnTeaser'+(k==='watch'?' rnWatch':'')):''
+ const extra=code==='00'?upcoming():code==='20'?feature?.after:dataBlock
+ return '<div class="rnEdition rnMagazine">'+head+'<div class="rnSpread">'+
+  (metrics?'<div class="rnData">'+metrics+'</div>':'')+(copy?'<article>'+copy+'</article>':'')+read+'</div></div>'+
+  teaser('ai','AI Conclusion',s.conclusion)+teaser('watch','Watch next',watch)+
+  (extra?'<div class="rnEdition rnExtra">'+extra+'</div>':'')
+}
 function rnEdition(code){
  const s=cur(),{title,watch,out}=rnSelect(s,code)
- const feature=rnFeature(code,out)
+ const feature=hybridPhone.matches&&code==='00'?null:rnFeature(code,out)
  const date=data.engine?.asOf?.[pages[page]]||data.date
+ if(hybridPhone.matches&&code[1]==='0')return phoneEdition(code,s,title,date,out,watch,feature)
  const head='<div class="rnHead"><div><em>Research Notes</em><small>'+esc(date)+'</small></div><h2>'+esc(title)+'</h2></div>'
  const body=rnCopy(s,out,feature?.used)+(feature?.after||'')
  const warning=watch?b('inspect:watch','<b>Watch next</b><span>'+esc(watch)+'</span>','rnWatch'):''
@@ -2004,7 +2085,18 @@ function inspect(target,i=page){
  if(!paper.open){history.pushState({reader:true},'',location.href);paper.showModal()}
  paper.style.setProperty('--accent','#12486b')
  paper.innerHTML='<div class="readerbar"><button id="return">‹ กลับ</button><span>'+pages[i]+' · Reader</span><button id="size" aria-label="ขนาดตัวอักษร">ก / ก+</button></div><select id="jump" aria-label="เลือกหัวข้อ"><option value="">สารบัญ · '+pages[i]+'</option>'+menu+'</select><div id="progress"></div><div class="scrolltext"><section class="story"><div class="kicker">'+pages[i].toUpperCase()+'　·　'+esc(data.engine?.asOf?.[pages[i]]||data.date)+'</div><h2>'+esc(s.title)+'</h2>'+(data.correction&&[0,1,2,4].includes(i)?'<div class="reviewNote">'+esc(data.correction)+'</div>':'')+sections.map(({k,v},j)=>'<article class="'+(k==='ai'||k==='watch'?k:'')+'" data-part="'+esc(k)+'"><h3><span>'+String(j+1).padStart(2,'0')+'</span>'+esc(nameOf(k))+'</h3>'+paragraphs(v)+proofFor(s,i,k,v)+'</article>').join('')+hiddenSources(s)+'<button class="primary" id="finish">กลับไปหน้าสรุป</button></section></div>'
- const scroll=paper.querySelector('.scrolltext');if(!mobilePopupTouch())readerSwipe(scroll);paper.querySelector('#return').focus({preventScroll:true})
+ if(hybridPhone.matches){
+  const jump=paper.querySelector('#jump')
+  jump.options[0].text='สารบัญ'
+  const grip=paper.querySelector('.readerbar span')
+  grip.textContent='';grip.className='rnGrip';grip.setAttribute('aria-hidden','true')
+  grip.after(jump)
+  phoneType(document.body.classList.contains('rnBalanced'))
+ }
+ const scroll=paper.querySelector('.scrolltext');if(!mobilePopupTouch())readerSwipe(scroll);if(hybridPhone.matches){
+  paper.querySelector('.scrolltext').tabIndex=-1
+  scroll.focus({preventScroll:true})
+ }else paper.querySelector('#return').focus({preventScroll:true})
  paper.classList.toggle('bigger',largeText)
  const progress=()=>paper.querySelector('#progress')?.style.setProperty('--read',Math.min(100,100*scroll.scrollTop/Math.max(1,scroll.scrollHeight-scroll.clientHeight))+'%')
  scroll.onscroll=progress
@@ -2012,7 +2104,11 @@ function inspect(target,i=page){
  const top=scroll.getBoundingClientRect().top
  const anchor=Array.from(scroll.querySelectorAll('article')).find(n=>n.getBoundingClientRect().bottom>top)
  const before=anchor?.getBoundingClientRect().top
- largeText=!largeText;paper.classList.toggle('bigger',largeText)
+ if(hybridPhone.matches){
+  const balanced=!document.body.classList.contains('rnBalanced')
+  phoneType(balanced)
+  try{localStorage.setItem('rb.phone.type',balanced?'balanced':'comfortable')}catch{}
+ }else{largeText=!largeText;paper.classList.toggle('bigger',largeText)}
  if(anchor&&before<=top+18)scroll.scrollTop+=anchor.getBoundingClientRect().top-before
  progress()
  }
