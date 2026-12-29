@@ -180,6 +180,20 @@ header{padding:6px 15px 9px}
 #app[data-topic="People"] .railnum{background:#eee5fb;color:#634392}
 #app[data-topic="Links"] .railnum{background:#dbf2ed;color:#006457}
 #paper .story h3{color:#174d74}
+#paper .story .rnDelta,#paper .story .rnQuality{border-top:1px solid #ded8ee;margin-top:12px;padding-top:10px;font-size:.92em;line-height:1.55;overflow-wrap:anywhere;color:#293e55}
+#paper .story .rnDelta{border-bottom:1px solid #ded8ee;margin-bottom:10px;padding-bottom:10px}
+#paper .story .rnDelta>b,#paper .story .rnQuality summary{color:#6443a0;font-weight:650}
+#paper .story .rnCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0}
+#paper .story .rnCompare div+div{padding-left:12px;border-left:1px solid #ded8ee}
+#paper .story .rnCompare strong{display:block;font-size:1.15em;font-variant-numeric:tabular-nums}
+#paper .story .rnQuality{padding-top:0}
+#paper .story .rnQuality summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;cursor:pointer;min-height:46px;font-size:15px}
+#paper .story .rnQuality summary::-webkit-details-marker{display:none}
+#paper .story .rnQuality strong{border-radius:16px;background:#ebe5fa;padding:4px 10px;font-size:13px}
+#paper .story .rnQuality strong:after{content:' ⌄'}
+#paper .story .rnQuality[open] strong:after{content:' ⌃'}
+#paper .story .rnQuality div{margin-bottom:8px}
+#paper .story .rnQuality b{color:#006e69}
 #paper .story .ai h3{color:#5035a0}
 #paper .story .watch h3{color:#83480a}
 
@@ -995,7 +1009,10 @@ function acceptReport(d,manual){
  }
  if(data?.saved!==d.saved){
  if(data&&(!modal.hidden||paper.open||current()==='21'||main.querySelector('input[data-draft]'))){issue='มีฉบับใหม่ · บันทึกงานแล้วเปลี่ยนแท็บและกด Sync';$('#state').textContent=issue;return}
- loadLessons(d.lessons);data=d;cacheKey='rb-v2:'+d.scope
+ loadLessons(d.lessons);data={...d}
+ for(const key of pages)data[key]=prepareReaderSection(d[key],d.date)
+ if(d.previous)data.previous=Object.fromEntries(Object.entries(d.previous).map(([k,v])=>[k,pages.includes(k)?prepareReaderSection(v,d.previous.date):v]))
+ d=data;cacheKey='rb-v2:'+d.scope
  try{local=JSON.parse(localStorage.getItem(cacheKey)||'{}')}catch{local={}}
  local.notes??=[];local.saves??=[];local.watch??='';local.held??='';local.follow??='';local.history??=[];{local.history=local.history.filter(h=>h.date!==d.date);local.history.unshift({date:d.date,pages:pages.map(k=>({title:d[k].title,conclusion:d[k].conclusion}))});local.history=local.history.slice(0,30);persist()}
  setDefaults()
@@ -2099,6 +2116,51 @@ function paragraphs(v){return v.split(/\n+/).filter(t=>t.trim()).map(t=>p(esc(t)
 
 window.addEventListener('popstate',()=>{leaving=false;if(tip.open)tip.close();dismiss()})
 paper.oncancel=e=>{e.preventDefault();exitReader()}
+// Keep Reader metadata out of covers, local history, search and speech.
+const readerEvidence=new WeakMap()
+function prepareReaderSection(s,day){
+ if(!s?.conclusion)return s
+ const lines=s.conclusion.split(/\r?\n/),meta={}
+ const article=lines.filter(line=>{
+  const match=line.match(/^\s*\[(Delta|Quality)\]\s*(.*)$/)
+  if(!match)return true
+  const [,key,body]=match
+  meta[key]=key in meta?null:body.split('|').map(x=>x.trim())
+  return false
+ }).join('\n').trim()
+ if(!Object.keys(meta).length)return s
+ const section={...s,conclusion:article}
+ const sources=s.source.trim().split(/\s+/)
+ function valid(fields,count){
+  if(fields?.length!==count||!fields.every(Boolean))return false
+  const ids=[...fields.join(' ').matchAll(/#(\d+)/g)]
+  return ids.length&&ids.every(m=>sources[Number(m[1])-1]?.startsWith('https://'))
+ }
+ const info={}
+ if(valid(meta.Quality,3)&&['Strong','Moderate','Limited'].includes(meta.Quality[0]))info.quality=meta.Quality
+ if(valid(meta.Delta,7)){
+  const [edition,label,from,before,to,after,why]=meta.Delta
+  const date=x=>/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x
+  const norm=x=>{const v=rnKey(x).replace(/[,\s]/g,'');return Number.isFinite(Number(v))?String(Number(v)):v}
+  if(edition===day&&date(from)&&date(to)&&from<to&&to<=day&&norm(before)!==norm(after)&&
+     ![before,after].some(x=>/^(?:na|n\/a|unknown|ไม่มีข้อมูล|ไม่ทราบ|[-–—])$/i.test(x))){
+   info.delta={label,from,before,to,after,why}
+  }
+ }
+ readerEvidence.set(section,info)
+ return section
+}
+function readerConclusion(s,i){
+ const {delta,quality}=readerEvidence.get(s)||{}
+ const [lead,...body]=s.conclusion.split(/\n+/).filter(t=>t.trim())
+ const fmt=date=>new Date(date).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'})
+ const cell=(day,value)=>'<div><small>'+esc(fmt(day))+'</small><strong>'+esc(value)+'</strong></div>'
+ const change=delta?'<div class="rnDelta"><b>What Changed</b><div>'+esc(delta.label)+'</div><div class="rnCompare">'+cell(delta.from,delta.before)+cell(delta.to,delta.after)+'</div>'+esc(delta.why)+'</div>':''
+ const qualityBox=quality?'<details class="rnQuality"><summary>Evidence Quality <strong>'+esc(quality[0])+'</strong></summary><div><b>หลักฐานที่มี</b> '+esc(quality[1])+'</div><div><b>ข้อจำกัด</b> '+esc(quality[2])+'</div></details>':''
+ const evidence=[s.conclusion,...(quality||[]),delta?.why,delta?.label].join(' ')
+ return paragraphs(lead||'')+change+body.map(t=>p(esc(t))).join('')+qualityBox+proofFor(s,i,'ai',evidence)
+}
+
 function inspect(target,i=page){
  const s=data[pages[i]],entriesAll=entries(i)
  const sections=[...entriesAll,part('ai',s.conclusion),part('watch',s.watch)]
@@ -2106,7 +2168,7 @@ function inspect(target,i=page){
  const menu=sections.map(({k},j)=>'<option value="'+j+'">'+String(j+1).padStart(2,'0')+' · '+esc(groupFor(k))+' / '+esc(nameOf(k))+'</option>').join('')
  if(!paper.open){history.pushState({reader:true},'',location.href);paper.showModal()}
  paper.style.setProperty('--accent','#12486b')
- paper.innerHTML='<div class="readerbar"><button id="return">‹ กลับ</button><span>'+pages[i]+' · Reader</span><button id="size" aria-label="ขนาดตัวอักษร">ก / ก+</button></div><select id="jump" aria-label="เลือกหัวข้อ"><option value="">สารบัญ · '+pages[i]+'</option>'+menu+'</select><div id="progress"></div><div class="scrolltext"><section class="story"><div class="kicker">'+pages[i].toUpperCase()+'　·　'+esc(data.engine?.asOf?.[pages[i]]||data.date)+'</div><h2>'+esc(s.title)+'</h2>'+(data.correction&&[0,1,2,4].includes(i)?'<div class="reviewNote">'+esc(data.correction)+'</div>':'')+sections.map(({k,v},j)=>'<article class="'+(k==='ai'||k==='watch'?k:'')+'" data-part="'+esc(k)+'"><h3><span>'+String(j+1).padStart(2,'0')+'</span>'+esc(nameOf(k))+'</h3>'+paragraphs(v)+proofFor(s,i,k,v)+'</article>').join('')+hiddenSources(s)+'<button class="primary" id="finish">กลับไปหน้าสรุป</button></section></div>'
+ paper.innerHTML='<div class="readerbar"><button id="return">‹ กลับ</button><span>'+pages[i]+' · Reader</span><button id="size" aria-label="ขนาดตัวอักษร">ก / ก+</button></div><select id="jump" aria-label="เลือกหัวข้อ"><option value="">สารบัญ · '+pages[i]+'</option>'+menu+'</select><div id="progress"></div><div class="scrolltext"><section class="story"><div class="kicker">'+pages[i].toUpperCase()+'　·　'+esc(data.engine?.asOf?.[pages[i]]||data.date)+'</div><h2>'+esc(s.title)+'</h2>'+(data.correction&&[0,1,2,4].includes(i)?'<div class="reviewNote">'+esc(data.correction)+'</div>':'')+sections.map(({k,v},j)=>'<article class="'+(k==='ai'||k==='watch'?k:'')+'" data-part="'+esc(k)+'"><h3><span>'+String(j+1).padStart(2,'0')+'</span>'+esc(nameOf(k))+'</h3>'+(k==='ai'?readerConclusion(s,i):paragraphs(v)+proofFor(s,i,k,v))+'</article>').join('')+hiddenSources(s)+'<button class="primary" id="finish">กลับไปหน้าสรุป</button></section></div>'
  if(hybridPhone.matches){
   const jump=paper.querySelector('#jump')
   jump.options[0].text='สารบัญ'
