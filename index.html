@@ -413,6 +413,18 @@ body>.workspaceJump.compact{width:84px;font-size:12px}
 #app .rbPast summary{line-height:1.55}
 #app .rbPast small{margin-top:3px}
 #app .rbSeries{border-left:3px solid #d4e1ed;padding-left:11px}
+#app .flowGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:12px 0}
+#app .flowTile{background:#f5f8fc;border:1px solid #dfe7ef;border-radius:14px;padding:13px 15px;min-width:0;line-height:1.5}
+#app .flowTile>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+#app .flowTile b{font-size:16px;color:#183957}
+#app .flowTile span,#app .flowTile small{font-size:13px;color:#476078;font-weight:500}
+#app .flowTile small{display:block}
+#app .flowTile strong{display:block;font-size:22px;font-variant-numeric:tabular-nums;margin:6px 0 2px;overflow-wrap:anywhere}
+#app .flowTile strong.in{color:#086952}
+#app .flowTile strong.out{color:#a53934}
+#app .flowPeriod{font-size:14px;font-weight:600;color:#243e58}
+#app .flowTile a{display:inline-block;color:#125c93;padding:5px 0;text-decoration:underline}
+#app .flowHistory summary{cursor:pointer;font-size:14px;color:#125c93;padding:10px 0}
 #app .rbSeries .rbAmount{font-size:15px}
 #app .readMore summary,#app .calendarMore>summary,#paper .proof summary{cursor:pointer;font-weight:600;color:#115386}
 #app .calendarMore{padding-top:4px}
@@ -1140,21 +1152,58 @@ function regimePanel(){
 function validDay(s){
  return /^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s
 }
+const flowMarkets=['SET','US Equity','BTC ETF','Gold ETF']
+function latestFlows(report,prior){
+ const result={}
+ function add(row){
+  if(!row||!flowMarkets.includes(row.name)||!validDay(row.start)||!validDay(row.end)||row.end>report.date||row.start>row.end||
+     !validDay(row.asOf)||row.asOf>report.date||row.end>row.asOf||!Number.isFinite(row.value)||
+     row.ccy!==(row.name==='SET'?'THB':'USD')||!['estimate','actual'].includes(row.kind)||!/^https:\/\/[^\s]+$/i.test(row.url))return
+  const last=result[row.name]
+  if(last&&(last.end>row.end||last.end===row.end&&(last.kind==='actual'&&row.kind==='estimate'||last.kind===row.kind&&last.asOf>row.asOf)))return
+  result[row.name]=row
+ }
+ // Public source snapshots for the rollout edition. Never backdate these into older reports.
+ if(report.date>='2026-12-29'){
+  for(const [name,start,end,value,kind,url] of [
+   ['US Equity','2026-12-10','2026-12-16',-3586,'estimate','https://www.ici.org/research/stats/combined_flows'],
+   ['BTC ETF','2026-12-28','2026-12-28',147.8,'actual','https://farside.co.uk/bitcoin-etf-flow-all-data/'],
+   ['Gold ETF','2026-12-14','2026-12-18',535.9,'estimate','https://www.goodman-macro.com/en/articles/20261223-commodities/']
+  ])add({name,start,end,value,kind,url,ccy:'USD',asOf:'2026-12-29'})
+ }
+ for(const name of flowMarkets)add(prior?.[name])
+ if(report.flowLatest&&prior===report.flowLatest)return result
+ const refs=report.Macro.source.trim().split(/\s+/)
+ const line=report.Macro.facts.match(/^\s*\[FlowData\][ \t]+([^\n]+)/m)?.[1]
+ for(const item of (line||'').split(';')){
+  try{
+   const [r]=flowRecords(item.trim(),report.date,refs)
+   if(!r)continue
+   const [,start,end]=item.split('|').map(v=>v.trim())
+   add({name:r.name,start,end,value:r.value,kind:r.kind,ccy:r.ccy,url:refs[Number(r.ref.slice(1))-1],asOf:report.date})
+  }catch{} // One malformed row in an archived edition must not hide the other markets.
+ }
+ return result
+}
 function flowRecords(raw,day,refs){
  const rows=[],seen=new Set()
  if(!raw||raw==='NA')return rows
  for(const line of raw.split(';')){
   const fields=line.trim().split('|').map(x=>x.trim())
   const [name,start,end,days,amount,ccy,kind,ref]=fields
+  const span=1+(Date.parse(end)-Date.parse(start))/86400000
+  const periodOK=days==='W'?['US Equity','Gold ETF'].includes(name)&&span>=4&&span<=8:
+    days==='M'?name==='Gold ETF'&&start.endsWith('-01')&&span>=28&&span<=31&&new Date(Date.parse(end)+86400000).getUTCDate()===1:
+    /^[1-9]\d*$/.test(days)&&+days<=span
   const key=[name,start,end].join('/')
   if(fields.length!==8||!['US Equity','SET','BTC ETF','Gold ETF'].includes(name)||
     !validDay(start)||!validDay(end)||start>end||end>day||
-    !/^[1-9]\d*$/.test(days)||+days>1+(Date.parse(end)-Date.parse(start))/86400000||
+    !periodOK||
     !/^[+-]?\d+(\.\d+)?$/.test(amount)||!Number.isFinite(+amount)||
     ccy!==(name==='SET'?'THB':'USD')||!['actual','estimate'].includes(kind)||
     !/^#[1-9]\d*$/.test(ref)||!refs[Number(ref.slice(1))-1]||seen.has(key))throw Error('Invalid FlowData '+(rows.length+1))
   seen.add(key)
-  rows.push({name,period:start+(start===end?'':' – '+end)+' · '+days+' วันทำการ',value:Number(amount),ccy,kind,ref})
+  rows.push({name,period:start+(start===end?'':' – '+end)+' · '+(days==='W'?'รายสัปดาห์':days==='M'?'รายเดือน':days+' วันทำการ'),value:Number(amount),ccy,kind,ref})
  }
  return rows
 }
@@ -1189,6 +1238,25 @@ function parseFlows(raw,asOf){
  }
  return rows
 }
+function flowLatestView(){
+ const current=latestFlows(data,data.flowLatest)
+ const scope={'SET':'ต่างชาติ · ไม่รวม mai','US Equity':'กองทุนหุ้นสหรัฐฯ · ICI Domestic','BTC ETF':'Spot Bitcoin ETF สหรัฐฯ','Gold ETF':'ETF ทองคำทั่วโลก'}
+ const date=d=>d.slice(8)+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+d.slice(5,7)-1]+' '+d.slice(0,4)
+ return '<div class="flowGrid">'+flowMarkets.map(name=>{
+  const r=current[name]
+  if(!r)return '<section class="flowTile"><b>'+name+'</b><small>ยังไม่มียอดที่ยืนยันได้</small></section>'
+  const daily=r.start===r.end,monthly=Date.parse(r.end)-Date.parse(r.start)>25*86400000
+  const frequency=daily?'รายวัน':monthly?'รายเดือน':Date.parse(r.end)-Date.parse(r.start)>=3*86400000?'รายสัปดาห์':'หลายวัน'
+  const period=daily?date(r.end):(r.start.slice(0,7)===r.end.slice(0,7)?r.start.slice(8):date(r.start))+'–'+date(r.end)
+  const amount=r.value.toLocaleString('en-US',{signDisplay:'exceptZero',maximumFractionDigits:6})
+  const tone=r.value<0?'out':r.value>0?'in':'flat'
+  const carried=r.asOf<data.date?' · ยอดเดิมจาก '+date(r.asOf):''
+  return '<section class="flowTile" data-market="'+name+'"><div><b>'+name+'</b><span>'+frequency+'</span></div>'+
+   '<small>'+scope[name]+'</small><strong class="'+tone+'">'+amount+' <span>ล้าน '+r.ccy+'</span></strong>'+
+   '<div class="flowPeriod">'+period+'</div><small>'+(r.kind==='estimate'?'ประมาณการ':'ยอดรายงาน')+carried+
+   ' · <a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">ต้นทาง ↗</a></small></section>'
+ }).join('')+'</div>'
+}
 function flowView(){
  const raw=parts(data.Macro).Flow||''
  const groups=new Map()
@@ -1209,7 +1277,11 @@ function flowView(){
    return '<div class="rbAmount"><b>'+esc(r.name+(r.ref?' · '+r.ref:''))+'</b><span>'+r.value.toLocaleString('en-US',{signDisplay:'exceptZero',maximumFractionDigits:6})+'</span></div><div class="rbAxis'+(series.length===1&&structured?' single':'')+'"><i style="left:'+(r.value<0?50-width:50)+'%;width:'+width+'%;background:'+(r.value<0?'#b64d39':'#087665')+'"></i></div>'
   }).join('')+'</div>'
  }).join('')
- return rbCard('Net fund flow',(body?body+sub('เทียบแท่งเฉพาะกลุ่มและช่วงเวลาที่ยาวเท่ากันในสกุลเดียวกัน · ยอดเดี่ยวแสดงเป็นตัวเลข'):sub('ยังแยกยอดสุทธิที่มีวันที่และหน่วยครบไม่ได้ จึงงดกราฟรอบนี้'))+
+ if(data.date<'2026-12-29'&&!data.flowLatest)return rbCard('Net fund flow',(body||sub('ยังไม่มีข้อมูลที่ตรวจสอบได้'))+
+ tools(...(raw?[chip('inspect:Flow','ตรวจงวดและยอด')]:[]),chip('go:12','ดู Scenario')))
+ const history=body&&(!structured||amounts.some((r,i)=>amounts.some((t,j)=>i!==j&&r.name===t.name)))?
+  '<details class="flowHistory"><summary>ดูงวดในรายงานฉบับนี้</summary>'+body+'</details>':''
+ return rbCard('Net fund flow',flowLatestView()+sub('งวดล่าสุดที่ยืนยันได้ของแต่ละตลาด · ต่างงวดหรือต่างสกุลเงินไม่ควรเทียบยอดโดยตรง')+history+
  tools(...(raw?[chip('inspect:Flow','ตรวจงวดและยอด')]:[]),chip('go:12','ดู Scenario')))
 }
 function sensitivity(c){
