@@ -2138,6 +2138,42 @@ paper.oncancel=e=>{e.preventDefault();exitReader()}
 // Keep Reader metadata out of covers, local history, search and speech.
 const readerEvidence=new WeakMap()
 // Timelines, including the closing edition, stay in the private report.
+// SET published closures, including substitutions and special holidays.
+// https://www.set.or.th/en/about/event-calendar/holiday?year=2026
+// https://www.set.or.th/en/about/event-calendar/holiday?year=2027
+// Keep this snapshot in sync with the other deployment (Reader / verification.js).
+function setSession(day){
+ const holidays={
+  '2026':'01-01 01-02 03-03 04-06 04-13 04-14 04-15 05-01 05-04 06-01 06-03 07-28 07-29 08-12 10-13 10-16 10-23 12-07 12-10 12-16 12-31',
+  '2027':'01-01 02-22 04-06 04-13 04-14 04-15 05-03 05-04 05-20 06-03 07-19 07-28 08-12 10-13 10-25 12-06 12-10 12-31'
+ }[day.slice(0,4)]
+ if(!holidays)return null
+ return ![0,6].includes(new Date(day).getUTCDay())&&!holidays.split(' ').includes(day.slice(5))
+}
+function completeSetExpiry(fields,edition){
+ const start=fields[0].slice(9),end=fields[2]
+ const valid=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d
+ if(!valid(start)||!valid(end)||!valid(edition)||edition<=end||start>end||
+    Date.parse(end)-Date.parse(start)>6*86400000||fields.length>27||(fields.length-6)%3)return false
+ const expected=new Set()
+ for(let ms=Date.parse(start);ms<=Date.parse(end);ms+=86400000){
+  const day=new Date(ms).toISOString().slice(0,10),session=setSession(day)
+  if(session===null)return false
+  if(session)expected.add(day)
+ }
+ if(!expected.size)return false
+ let hits=0
+ for(let j=6;j<fields.length;j+=3){
+  const [day,pair,text]=fields.slice(j,j+3)
+  if(!valid(day)||(j>6&&day<=fields[j-3]))return false
+  if(day<start)continue // A comparison baseline cannot fill a missing session.
+  if(!expected.delete(day)||!/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.test(pair)||!/#\d+/.test(text))return false
+  const [net,change]=pair.split(',').map(Number)
+  if(!Number.isFinite(net)||!Number.isFinite(change))return false
+  if(net>0&&change>0)hits++
+ }
+ return expected.size===0&&hits<2
+}
 function readTrack(fields,day,sources){
  if(!fields||fields.length<9||fields.length>27||(fields.length-6)%3||fields.some(v=>!v))return
  const [id,state,until,label,rule,next]=fields
@@ -2149,6 +2185,7 @@ function readTrack(fields,day,sources){
   if(!/#\d+/.test(next)||(state==='Expired'&&day<=until))return
  }else if(!['Watching','Developing'].includes(state)||until<day)return
  const flow=id.startsWith('set-flow-'),start=id.slice(9)
+ if(flow&&state==='Expired'&&!completeSetExpiry(fields,day))return
  if(flow&&(!date(start)||start>day||start>until||Date.parse(until)-Date.parse(start)>6*86400000))return
  const rows=[]
  let count=0,missing=false
@@ -2156,7 +2193,7 @@ function readTrack(fields,day,sources){
   const [at,values,text]=fields.slice(j,j+3)
   if(!date(at)||at>day||at>until||at<=(rows.at(-1)?.at||'')||!/#\d+/.test(text))return
   if(flow){
-   if(!/^(?:NA|-?\d+(?:\.\d+)?),(?:NA|-?\d+(?:\.\d+)?)$/.test(values)||[0,6].includes(new Date(at).getUTCDay()))return
+   if(!/^(?:NA|-?\d+(?:\.\d+)?),(?:NA|-?\d+(?:\.\d+)?)$/.test(values)||[0,6].includes(new Date(at).getUTCDay())||setSession(at)===false)return
    const [net,change]=values.split(',').map(Number)
    if(at>=start){
     if(!Number.isFinite(net)||!Number.isFinite(change))missing=true
