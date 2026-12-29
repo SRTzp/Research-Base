@@ -610,6 +610,8 @@ html body #app {
 #app .rnWatch b{display:block;color:#925106;font-size:14px;margin-bottom:4px}
 #app .rnWatch span,#app .rnPair p{font-size:15px;line-height:1.56}
 #app .rnData+.rnWatch{margin-top:14px}
+#app .rnWatch.rnConclusion{background:#f8f6ff;border-color:#8870bb;margin-bottom:12px}
+#app .rnWatch.rnConclusion b{color:#6443a0}
 #app .rnActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
 #app .rnRead{font-size:14px;color:#165380;font-weight:650;min-height:44px}
 #app .rnSpread.rnSolo{display:block;padding:12px 22px}
@@ -1244,7 +1246,7 @@ function eventPanel(){
  const content=cards.slice(0,5).join('')+(cards.length>5?'<details class="calendarMore"><summary>ดูอีก '+(cards.length-5)+' รายการ</summary>'+cards.slice(5).join('')+'</details>':'')
  return rbCard('Event calendar',opts('calendarMode',['ตั้งแต่วันนี้','รอผล','ย้อนหลัง'],calendarMode)+
  (content||p('ยังไม่มีรายการในช่วงนี้'))+sub('วันที่ไทย · เปิดดูผลหรือสิ่งที่ต้องจับตา')+tools(chip('go:41','ดูผลกระทบ'),chip('go:02','แผนสัปดาห์')))+
- rbCard('กำหนดการจากรายงาน',rbButton('rbRead:Brief','Morning',data.Brief.watch)+rbButton('rbRead:Macro','Macro',data.Macro.watch)+rbButton('rbRead:Stocks','Earnings',data.Stocks.watch))
+ rbCard('กำหนดการจากรายงาน',rbButton('rbRead:Brief','Morning',coverLead(data.Brief.watch))+rbButton('rbRead:Macro','Macro',coverLead(data.Macro.watch))+rbButton('rbRead:Stocks','Earnings',coverLead(data.Stocks.watch)))
 }
 function upcoming(){
  const events=calendarRows().filter(x=>!['closed','released','analyzed','revised'].includes(x.status))
@@ -1904,6 +1906,11 @@ function entries(i){
 function rnKey(value){
  return String(value||'').normalize('NFC').toLowerCase().replace(/#\d+/g,'').replace(/[\s()·•,;:!?“”]+/g,' ').trim().replace(/\.$/,'')
 }
+// Daily editions use a self-contained lead, a blank line, then supporting paragraphs.
+// Single-block legacy editions remain intact. Reader always receives the original text.
+function coverLead(value){
+ return String(value??'').trim().split(/\r?\n[ \t]*\r?\n/,1)[0]
+}
 function rnSelect(s,code){
  const seen=new Set(),out=[]
  const order={
@@ -1924,7 +1931,7 @@ function rnSelect(s,code){
   return true
  }
  keep(title)
- const watch=!focused&&keep(s.watch)?s.watch:''
+ const watch=!focused&&keep(coverLead(s.watch))?coverLead(s.watch):''
  const source=entries(page)
  for(const k of order){
   const v=source.find(x=>x.k===k)?.v
@@ -1940,7 +1947,7 @@ function rnSelect(s,code){
   if(text)out.push({k,v:text})
  }
  // Untagged editions still need a readable fallback.
- if(!out.length&&code[1]==='0'&&keep(s.conclusion))out.push({k:'ai',v:s.conclusion})
+ if(!out.length&&code[1]==='0'&&keep(coverLead(s.conclusion)))out.push({k:'ai',v:coverLead(s.conclusion)})
  return {title,watch,out}
 }
 function rnCopy(s,rows,exclude=[]){
@@ -2025,7 +2032,7 @@ function phoneEdition(code,s,title,date,out,watch,feature){
  const extra=code==='00'?upcoming():code==='20'?feature?.after:dataBlock
  return '<div class="rnEdition rnMagazine">'+head+'<div class="rnSpread">'+
   (metrics?'<div class="rnData">'+metrics+'</div>':'')+(copy?'<article>'+copy+'</article>':'')+read+'</div></div>'+
-  teaser('ai','AI Conclusion',s.conclusion)+teaser('watch','Watch next',watch)+
+  teaser('ai','AI Conclusion',coverLead(s.conclusion))+teaser('watch','Watch next',watch)+
   (extra?'<div class="rnEdition rnExtra">'+extra+'</div>':'')
 }
 function rnEdition(code){
@@ -2035,13 +2042,16 @@ function rnEdition(code){
  if(hybridPhone.matches&&code[1]==='0')return phoneEdition(code,s,title,date,out,watch,feature)
  const head='<div class="rnHead"><div><em>Research Notes</em><small>'+esc(date)+'</small></div><h2>'+esc(title)+'</h2></div>'
  const body=rnCopy(s,out,feature?.used)+(feature?.after||'')
+ const lead=coverLead(s.conclusion)
+ const showLead=code[1]==='0'&&lead&&lead!==s.conclusion.trim()&&!out.some(r=>rnKey(r.v)===rnKey(lead))
+ const summary=showLead?b('inspect:ai','<b>AI Conclusion</b><span>'+esc(lead)+'</span>','rnWatch rnConclusion'):''
  const warning=watch?b('inspect:watch','<b>Watch next</b><span>'+esc(watch)+'</span>','rnWatch'):''
  const actions='<div class="rnActions">'+b('inspect:full',code==='21'?'รายงาน '+esc(activeSymbol()||pages[page])+' ↗':'อ่านฉบับเต็ม ↗','rnRead')+
- (['01','21','42'].includes(code)?'':b('inspect:ai','AI Conclusion','rnRead'))+'</div>'
+ (showLead||['01','21','42'].includes(code)?'':b('inspect:ai','AI Conclusion','rnRead'))+'</div>'
  const side=feature?.html||''
  const text=body?'<article>'+body+'</article>':''
  return '<div class="rnEdition'+(!body&&!side&&!warning?' rnCompact':'')+'">'+head+'<div class="rnSpread'+(!body?' rnSolo':'')+'">'+text+
- '<div class="rnRail">'+(side?'<div class="rnData">'+side+'</div>':'')+warning+actions+'</div></div></div>'
+ '<div class="rnRail">'+(side?'<div class="rnData">'+side+'</div>':'')+summary+warning+actions+'</div></div></div>'
 }
 function report(){
  const code=current()
