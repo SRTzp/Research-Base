@@ -2004,7 +2004,7 @@ function inspect(target,i=page){
  if(!paper.open){history.pushState({reader:true},'',location.href);paper.showModal()}
  paper.style.setProperty('--accent','#12486b')
  paper.innerHTML='<div class="readerbar"><button id="return">‹ กลับ</button><span>'+pages[i]+' · Reader</span><button id="size" aria-label="ขนาดตัวอักษร">ก / ก+</button></div><select id="jump" aria-label="เลือกหัวข้อ"><option value="">สารบัญ · '+pages[i]+'</option>'+menu+'</select><div id="progress"></div><div class="scrolltext"><section class="story"><div class="kicker">'+pages[i].toUpperCase()+'　·　'+esc(data.engine?.asOf?.[pages[i]]||data.date)+'</div><h2>'+esc(s.title)+'</h2>'+(data.correction&&[0,1,2,4].includes(i)?'<div class="reviewNote">'+esc(data.correction)+'</div>':'')+sections.map(({k,v},j)=>'<article class="'+(k==='ai'||k==='watch'?k:'')+'" data-part="'+esc(k)+'"><h3><span>'+String(j+1).padStart(2,'0')+'</span>'+esc(nameOf(k))+'</h3>'+paragraphs(v)+proofFor(s,i,k,v)+'</article>').join('')+hiddenSources(s)+'<button class="primary" id="finish">กลับไปหน้าสรุป</button></section></div>'
- const scroll=paper.querySelector('.scrolltext');readerSwipe(scroll);paper.querySelector('#return').focus({preventScroll:true})
+ const scroll=paper.querySelector('.scrolltext');if(!mobilePopupTouch())readerSwipe(scroll);paper.querySelector('#return').focus({preventScroll:true})
  paper.classList.toggle('bigger',largeText)
  const progress=()=>paper.querySelector('#progress')?.style.setProperty('--read',Math.min(100,100*scroll.scrollTop/Math.max(1,scroll.scrollHeight-scroll.clientHeight))+'%')
  scroll.onscroll=progress
@@ -2145,12 +2145,25 @@ function workspace(trading){
  }else if(!data||modal.hidden&&current()!=='21')sync()
 }
 let startY,dragged=false
-bar.onpointerdown=e=>{startY=e.clientY;dragged=false;bar.setPointerCapture(e.pointerId)}
+let switchWasOpen=false, switchDrag=0
+bar.onpointerdown=e=>{switchWasOpen=!chooser.hidden;switchDrag=0;startY=e.clientY;dragged=false;bar.setPointerCapture(e.pointerId)}
 bar.onpointermove=e=>{
+ if(switchWasOpen&&startY!==undefined&&e.pointerType==='touch'){
+  switchDrag=Math.max(0,e.clientY-startY)
+  if(switchDrag>5)dragged=true
+  chooser.style.translate='0 '+Math.min(146,switchDrag)+'px'
+  return
+ }
  if(startY!==undefined&&e.clientY-startY>=15&&!dragged){dragged=true;choose(true)}
 }
-bar.onpointerup=e=>{if(e.clientY-startY>=15){dragged=true;choose(true)}startY=undefined}
-bar.onpointercancel=()=>{startY=undefined;dragged=false}
+bar.onpointerup=e=>{
+ if(switchWasOpen&&e.pointerType==='touch'){
+  chooser.style.translate=''
+  if(dragged&&e.clientY-startY>=90)choose(false)
+  startY=undefined;return
+ }
+ if(e.clientY-startY>=15){dragged=true;choose(true)}startY=undefined}
+bar.onpointercancel=()=>{chooser.style.translate="";startY=undefined;dragged=false}
 bar.onclick=e=>{if(!dragged||!e.detail)choose(chooser.hidden);dragged=false}
 shade.onclick=()=>choose(false)
 $('#toTrading').onclick=()=>workspace(true)
@@ -2323,6 +2336,101 @@ function observeTrading(){
 desktopMedia.addEventListener('change',()=>{desktopLayout();observeTrading()})
 window.addEventListener('resize',positionJump)
 if(desktopMedia.matches)desktopLayout()
+
+// Dismiss a sheet only from its heading. Keep scrolling and form controls native.
+function mobilePopupTouch(){return matchMedia('(max-width: 950px) and (pointer: coarse)').matches ||
+   (navigator.maxTouchPoints>0 && Math.min(innerWidth,innerHeight)<=600)}
+;(()=>{
+ const phone=mobilePopupTouch
+ const controls='button,a,input,textarea,select,label,summary,[role=button],[role=slider],[contenteditable=true]'
+ const edits=new WeakMap(),initial=new WeakMap()
+ const value=f=>f.matches('[type=checkbox],[type=radio]')?f.checked:f.value
+ function mark(event){
+  const f=event.target
+  if(!f.matches?.('textarea,select,input:not([type=search]):not([type=hidden])'))return
+  const root=f.closest(layers)
+  if(!root)return
+  if(event.type==='focusin'||event.type==='pointerdown'){
+   if(!edits.get(root)?.has(f))initial.set(f,value(f))
+   return
+  }
+  if(!edits.has(root))edits.set(root,new Set())
+  for(const prev of edits.get(root))if(!root.contains(prev))edits.get(root).delete(prev)
+  const set=edits.get(root)
+  if(initial.has(f)&&initial.get(f)===value(f))set.delete(f)
+  else set.add(f)
+ }
+ for(const event of ['focusin','pointerdown','input','change'])window.addEventListener(event,mark,true)
+ function discard(root){
+  const set=edits.get(root)
+  if(!set||![...set].some(f=>root.contains(f)&&!f.disabled&&f.getClientRects().length))return true
+  return confirm('มีข้อมูลที่ยังไม่ได้บันทึก ต้องการปิดและทิ้งการแก้ไขไหม?')
+ }
+ function block(e){e.preventDefault();e.stopImmediatePropagation()}
+ const layers='#sheet,#paper,#gloss'
+ const panelFor=root=>root
+ const headerFor=panel=>panel.querySelector(':scope > .line,:scope > .readerbar')
+ function dismissLayer(root){
+  if(root===tip)return tip.close()
+  if(root===paper){if(!tip.open)exitReader();return}
+  if(!tip.open&&!paper.open&&discard(root))backSheet()
+ }
+ window.addEventListener('click',e=>{
+  const target=e.target
+  if(phone()&&(target===modal||target===tip||target===shade))return block(e)
+  if(target===modal||target.closest('#sheet [data-a=close],#sheet [data-a=back]')){
+   if(!discard($('#sheet')))return block(e)
+   if(sheetTrail.length){block(e);backSheet()}
+  }
+ },true)
+ window.addEventListener('keydown',e=>{
+  if(!['Escape','Esc'].includes(e.key)||e.isComposing||e.repeat||e.defaultPrevented||e.keyCode===229)return
+  if(chooser.hidden&&desk.hidden&&!tip.open&&!paper.open&&!modal.hidden&&!discard($('#sheet')))block(e)
+ },true)
+ let drag
+ function reset(){
+  const old=drag
+  drag=null
+  if(!old?.moving)return
+  const el=old.panel
+  el.style.translate=old.original
+  if(el.isConnected&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   el.animate([{translate:'0 '+old.distance+'px'},{translate:old.original||'0 0'}],{duration:155,easing:'ease-out'})
+ }
+ window.addEventListener('touchstart',e=>{
+  reset()
+  if(!phone()||e.touches.length!==1||e.target.closest(controls))return
+  const root=e.target.closest(layers)
+  if(!root)return
+  const panel=panelFor(root),head=panel&&headerFor(panel)
+  if(!head||!head.contains(e.target)||head.offsetHeight>150)return
+  const t=e.touches[0]
+  drag={root,panel,head,x:t.clientX,y:t.clientY,id:t.identifier,original:panel.style.translate}
+ },{capture:true,passive:true})
+ window.addEventListener('touchmove',e=>{
+  if(!drag)return
+  const t=e.touches[0],d=drag
+  if(e.touches.length!==1||t.identifier!==d.id||!e.cancelable)return reset()
+  const dy=t.clientY-d.y,dx=Math.abs(t.clientX-d.x)
+  if(!d.moving&&Math.max(dx,Math.abs(dy))<4)return
+  if(dy<0||dx>Math.max(10,dy*.6))return reset()
+  block(e)
+  d.moving=true
+  d.distance=Math.min(146,dy)
+  d.panel.style.translate='0 '+d.distance+'px'
+ },{capture:true,passive:false})
+ window.addEventListener('touchcancel',reset,true)
+ window.addEventListener('touchend',e=>{
+  const d=drag,t=e.changedTouches[0]
+  if(!d?.moving)return reset()
+  block(e)
+  if(!t||t.identifier!==d.id||e.touches.length||t.clientY-d.y<90||Math.abs(t.clientX-d.x)>(t.clientY-d.y)*.6||
+     !d.head.isConnected||!d.panel.getClientRects().length||headerFor(d.panel)!==d.head)return reset()
+  drag=null
+  d.panel.style.translate=d.original
+  dismissLayer(d.root)
+ },{capture:true,passive:false})
+})()
 
 startWorkspace()
 </script></html>
