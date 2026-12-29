@@ -2377,31 +2377,35 @@ function cycleResearchTab(step){
  const available=()=>hybridPhone.matches&&data&&desk.hidden&&chooser.hidden&&modal.hidden&&
   !document.querySelector('dialog[open]')&&!document.activeElement?.closest(editing)&&!getSelection()?.toString()
  let swipe=null
+ const surface=$('#app')
  const cancel=()=>{swipe=null}
  window.addEventListener('touchstart',e=>{
   cancel()
-  if(e.touches.length!==1||!main.contains(e.target)||!available()||e.target.closest(editing))return
+  const region=e.target.closest?.('#app > main,#app > .tabs')
+  if(e.touches.length!==1||!region||!available()||e.target.closest(editing))return
   const t=e.touches[0]
   if(t.clientX<30||t.clientX>innerWidth-30)return
-  for(let el=e.target;el!==main;el=el.parentElement){
+  for(let el=e.target;el!==region;el=el.parentElement){
    if(el.scrollWidth>el.clientWidth+1&&/auto|scroll/.test(getComputedStyle(el).overflowX))return
   }
   swipe={id:t.identifier,x:t.clientX,y:t.clientY,top:main.scrollTop,tab:current()}
  },{passive:true})
- main.addEventListener('touchmove',e=>{
+ surface.addEventListener('touchmove',e=>{
   if(!swipe)return
+  if(e.touches.length!==1)return cancel()
   const t=e.touches[0]
-  const dy=Math.abs(t.clientY-swipe.y)
+  const dx=Math.abs(t.clientX-swipe.x),dy=Math.abs(t.clientY-swipe.y)
   // Once a vertical scroll starts, a sideways finish must not switch tabs.
-  if(e.touches.length!==1||dy>10&&dy>=Math.abs(t.clientX-swipe.x))cancel()
- },{passive:true})
- main.addEventListener('touchcancel',cancel)
- main.addEventListener('touchend',e=>{
+  if(dy>10&&dy>=dx)return cancel()
+  if(dx>=8&&dx>=2*dy&&e.cancelable)e.preventDefault()
+ },{passive:false})
+ surface.addEventListener('touchcancel',cancel)
+ surface.addEventListener('touchend',e=>{
   const s=swipe
   cancel()
   if(!s||e.touches.length||!available()||current()!==s.tab||Math.abs(main.scrollTop-s.top)>4)return
   const t=e.changedTouches[0],dx=t.clientX-s.x
-  if(t.identifier!==s.id||Math.abs(dx)<55||Math.abs(dx)<2*Math.abs(t.clientY-s.y))return
+  if(t.identifier!==s.id||Math.abs(dx)<40||Math.abs(dx)<2*Math.abs(t.clientY-s.y))return
   if(e.cancelable)e.preventDefault()
   const step=dx<0?1:-1
   cycleResearchTab(step)
