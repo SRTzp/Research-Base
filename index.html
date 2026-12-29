@@ -65,6 +65,7 @@ body.trading{background:#f4f6fa}
 #curtain{position:fixed;inset:0;background:#0e1c383d;z-index:20}
 #chooser{position:fixed;z-index:21;top:calc(env(safe-area-inset-top) + 30px);width:min(94%,420px);left:50%;transform:translateX(-50%);padding:9px 10px 0;border-radius:19px;background:#f5f9fc;box-shadow:0 12px 30px #10203825;animation:drop .16s ease-out}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-14px)}}
+@media(prefers-reduced-motion:reduce){#chooser{animation:none}}
 .pair{background:#e4ebf1;padding:4px;display:flex;border-radius:14px;gap:4px}
 .pair button{flex:1;height:44px;border-radius:11px;color:#384969}
 #toTrading[aria-pressed=true]{background:linear-gradient(145deg,#415984,#132340);color:white}
@@ -90,10 +91,13 @@ body{--os-top:env(safe-area-inset-top,0px);--os-rail:16px;padding-top:var(--os-t
 @media(max-width:759px) and (orientation:portrait){
  body{--os-rail:10px}
  #switch{width:126px}
+ #switch{touch-action:none}
  #switch i{transform:translateY(1px)}
  #switch::before{inset:0 0 -6px}
  #switch[aria-expanded=true] i{transform:translateY(9px)}
  #chooser{top:calc(var(--os-top) + 26px)}
+ #chooser[data-pull]{animation:none;transition:translate .16s ease-out,clip-path .16s ease-out,opacity .16s ease-out;clip-path:inset(-40px)}
+ #chooser[data-pull=tracking]{transition:none;pointer-events:none;translate:0 var(--pull-offset);clip-path:inset(calc(-1 * var(--pull-offset)) 0 0);opacity:var(--pull-opacity)}
 }
 main{padding:0 15px 32px;scroll-padding-top:6px}
 .tabs{background:#e2ebed;margin:0 14px 6px}
@@ -2139,7 +2143,12 @@ function inspect(target,i=page){
 }
 
 const bar=$('#switch'),desk=$('#desk'),chooser=$('#chooser'),shade=$('#curtain'),app=$('#app')
-function choose(open){
+function choose(open,settle=false){
+ chooser.inert=false
+ if(settle)chooser.dataset.pull='settling'
+ else delete chooser.dataset.pull
+ chooser.style.removeProperty('--pull-offset')
+ chooser.style.removeProperty('--pull-opacity')
  chooser.hidden=shade.hidden=!open
  bar.setAttribute('aria-expanded',String(open))
  desk.inert=app.inert=open
@@ -2250,24 +2259,61 @@ function workspace(trading){
 }
 let startY,dragged=false
 let switchWasOpen=false, switchDrag=0
-bar.onpointerdown=e=>{switchWasOpen=!chooser.hidden;switchDrag=0;startY=e.clientY;dragged=false;bar.setPointerCapture(e.pointerId)}
+const switchPullMotion=matchMedia('(max-width:759px) and (orientation:portrait) and (prefers-reduced-motion:no-preference)')
+let trackSwitchPull=false
+bar.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return
+ switchWasOpen=!chooser.hidden;switchDrag=0;startY=e.clientY;dragged=false
+ trackSwitchPull=!switchWasOpen&&e.pointerType==='touch'&&switchPullMotion.matches
+ bar.setPointerCapture(e.pointerId)
+}
 bar.onpointermove=e=>{
- if(switchWasOpen&&startY!==undefined&&e.pointerType==='touch'){
+ if(startY===undefined||!e.isPrimary)return
+ if(trackSwitchPull){
+  switchDrag=Math.max(0,e.clientY-startY)
+  if(switchDrag>5&&!dragged){
+   dragged=true
+   chooser.inert=true
+   chooser.dataset.pull='tracking'
+   chooser.hidden=false
+  }
+  if(chooser.dataset.pull==='tracking'){
+   chooser.style.setProperty('--pull-offset',Math.min(0,switchDrag-chooser.offsetHeight)+'px')
+   chooser.style.setProperty('--pull-opacity',Math.min(1,switchDrag/20))
+  }
+  return
+ }
+ if(switchWasOpen&&e.pointerType==='touch'){
   switchDrag=Math.max(0,e.clientY-startY)
   if(switchDrag>5)dragged=true
   chooser.style.translate='0 '+Math.min(146,switchDrag)+'px'
   return
  }
- if(startY!==undefined&&e.clientY-startY>=15&&!dragged){dragged=true;choose(true)}
+ if(e.clientY-startY>=15&&!dragged){dragged=true;choose(true)}
 }
 bar.onpointerup=e=>{
+ if(startY===undefined||!e.isPrimary)return
+ const distance=e.clientY-startY
+ startY=undefined
+ if(trackSwitchPull){
+  if(dragged&&chooser.dataset.pull!=='tracking')return
+  if(distance>=15){dragged=true;choose(true,chooser.dataset.pull==='tracking')}
+  else if(chooser.dataset.pull==='tracking')choose(false)
+  return
+ }
  if(switchWasOpen&&e.pointerType==='touch'){
   chooser.style.translate=''
-  if(dragged&&e.clientY-startY>=90)choose(false)
-  startY=undefined;return
+  if(dragged&&distance>=90)choose(false)
+  return
  }
- if(e.clientY-startY>=15){dragged=true;choose(true)}startY=undefined}
-bar.onpointercancel=()=>{chooser.style.translate="";startY=undefined;dragged=false}
+ if(distance>=15&&!dragged){dragged=true;choose(true)}
+}
+function cancelSwitchPull(){
+ if(startY===undefined)return
+ if(chooser.dataset.pull==='tracking')choose(false)
+ chooser.style.translate='';startY=undefined;dragged=false
+}
+bar.onpointercancel=bar.onlostpointercapture=cancelSwitchPull
 bar.onclick=e=>{if(!dragged||!e.detail)choose(chooser.hidden);dragged=false}
 shade.onclick=()=>choose(false)
 $('#toTrading').onclick=()=>workspace(true)
