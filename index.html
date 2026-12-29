@@ -1020,6 +1020,7 @@ async function sync(manual=false){
 // Pairing has already authenticated and decrypted this same report.
 function acceptReport(d,manual){
  if(!d||d.fallback||!d.saved)throw Error()
+ shareSetCalendar(d)
  needsPair=false
  if(data?.saved===d.saved){
  issue='';const label=document.querySelector('#state')
@@ -2142,6 +2143,20 @@ const readerEvidence=new WeakMap()
 // https://www.set.or.th/en/about/event-calendar/holiday?year=2026
 // https://www.set.or.th/en/about/event-calendar/holiday?year=2027
 // Keep this snapshot in sync with the other deployment (Reader / verification.js).
+// Dashboard shares this origin. Never cache the report, credentials or portfolio here.
+function shareSetCalendar(report){
+ try{
+  for(const [year,row] of Object.entries(report.setCalendar||{})){
+   if(!/^\d{4}$/.test(year)||!row||!/^\d{4}-\d\d-\d\d$/.test(row.checked)||row.checked>report.date)continue
+   if(!['th','en'].every(lang=>row[lang]==='https://www.set.or.th/'+lang+'/about/event-calendar/holiday?year='+year))continue
+   const key='investment.set.closures.v1.'+year
+   let last
+   try{last=JSON.parse(localStorage.getItem(key))}catch{}
+   if(last?.checked>row.checked)continue
+   localStorage.setItem(key,JSON.stringify({checked:row.checked,days:row.days}))
+  }
+ }catch{} // Private browsing or disabled storage must not interrupt report sync.
+}
 function defaultSetDays(year){
  return {
   '2026':'01-01 01-02 03-03 04-06 04-13 04-14 04-15 05-01 05-04 06-01 06-03 07-28 07-29 08-12 10-13 10-16 10-23 12-07 12-10 12-16 12-31',
