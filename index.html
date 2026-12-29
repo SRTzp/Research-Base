@@ -2378,7 +2378,20 @@ function cycleResearchTab(step){
   !document.querySelector('dialog[open]')&&!document.activeElement?.closest(editing)&&!getSelection()?.toString()
  let swipe=null
  const surface=$('#app')
- const cancel=()=>{swipe=null}
+ const motionAllowed=()=>matchMedia('(prefers-reduced-motion:no-preference)').matches
+ let settling
+ function settle(offset){
+  settling?.cancel()
+  if(motionAllowed()&&offset)
+   settling=main.animate([{translate:offset+'px'},{translate:'0px'}],{duration:110,easing:'ease-out'})
+ }
+ function cancel(){
+  if(swipe?.dragging){
+   main.style.translate=''
+   settle(swipe.offset)
+  }
+  swipe=null
+ }
  window.addEventListener('touchstart',e=>{
   cancel()
   const region=e.target.closest?.('#app > main,#app > .tabs')
@@ -2388,7 +2401,7 @@ function cycleResearchTab(step){
   for(let el=e.target;el!==region;el=el.parentElement){
    if(el.scrollWidth>el.clientWidth+1&&/auto|scroll/.test(getComputedStyle(el).overflowX))return
   }
-  swipe={id:t.identifier,x:t.clientX,y:t.clientY,top:main.scrollTop,tab:current()}
+  swipe={id:t.identifier,x:t.clientX,y:t.clientY,top:main.scrollTop,tab:current(),start:e.timeStamp,offset:0}
  },{passive:true})
  surface.addEventListener('touchmove',e=>{
   if(!swipe)return
@@ -2397,20 +2410,31 @@ function cycleResearchTab(step){
   const dx=Math.abs(t.clientX-swipe.x),dy=Math.abs(t.clientY-swipe.y)
   // Once a vertical scroll starts, a sideways finish must not switch tabs.
   if(dy>10&&dy>=dx)return cancel()
-  if(dx>=8&&dx>=2*dy&&e.cancelable)e.preventDefault()
+  if(!swipe.dragging){
+   if(dx<6||dx<2*dy)return
+   swipe.dragging=true
+   swipe.animate=motionAllowed()
+   settling?.cancel()
+  }
+  if(e.cancelable)e.preventDefault()
+  if(swipe.animate){
+   swipe.offset=28*Math.tanh((t.clientX-swipe.x)/60)
+   main.style.translate=swipe.offset+'px'
+  }
  },{passive:false})
  surface.addEventListener('touchcancel',cancel)
  surface.addEventListener('touchend',e=>{
   const s=swipe
-  cancel()
-  if(!s||e.touches.length||!available()||current()!==s.tab||Math.abs(main.scrollTop-s.top)>4)return
+  if(!s||e.touches.length||!available()||current()!==s.tab||Math.abs(main.scrollTop-s.top)>4)return cancel()
   const t=e.changedTouches[0],dx=t.clientX-s.x
-  if(t.identifier!==s.id||Math.abs(dx)<40||Math.abs(dx)<2*Math.abs(t.clientY-s.y))return
+  const threshold=e.timeStamp-s.start<=180?26:40
+  if(t.identifier!==s.id||Math.abs(dx)<threshold||Math.abs(dx)<2*Math.abs(t.clientY-s.y))return cancel()
   if(e.cancelable)e.preventDefault()
+  swipe=null
+  main.style.translate=''
   const step=dx<0?1:-1
   cycleResearchTab(step)
-  if(matchMedia('(prefers-reduced-motion:no-preference)').matches)
-   main.animate([{transform:'translateX('+step*16+'px)'},{transform:'translateX(0)'}],150)
+  settle(step*12)
  },{passive:false})
 }
 // Same-origin Dashboard receives its own number keys. Only the OS owns Backquote.
