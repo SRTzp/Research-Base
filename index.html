@@ -2599,6 +2599,29 @@ function trackTrading(){
  tradingTab=active
  rememberNavigation()
 }
+// Same-origin paired workspace only. Do not expose report text, keys or account data.
+function todayResearchSnapshot(frame){
+ if(!frame||desk.querySelector('iframe')?.contentWindow!==frame||!data?.saved||data.fallback)return null
+ const feed=reportFeeds().map(x=>x.symbol).filter(Boolean)
+ const changes=[]
+ const engine=engineData()
+ for(const page of pages){
+  const info=readerEvidence.get(data[page])
+  if(info?.delta&&info.quality?.[0]!=='Limited')changes.push('delta:'+page+':'+info.delta.to)
+ }
+ for(const s of engine.signals||[]){
+  if(['critical','material'].includes(s.level)&&s.date===data.date&&s.url&&
+    engine.history?.some(h=>h.id===s.id&&h.day===data.date&&h.body===s.effect))changes.push('signal:'+s.id)
+ }
+ const {flowHistory}=flowLedger(data)
+ for(const name of flowMarkets){
+  for(const rows of Object.values(flowHistory[name]||{})){
+   if(Array.isArray(rows)&&flowChange(rows,data))changes.push('flow:'+name+':'+rows.at(-1).end)
+  }
+ }
+ return {date:data.date,complete:!issue&&!loading&&pages.every(p=>!!data[p]?.facts)&&Array.isArray(engine.signals),
+  feed,changes:[...new Set(changes)]}
+}
 function watchTradingTabs(doc){
  tabObserver?.disconnect()
  if(!doc?.body)return
