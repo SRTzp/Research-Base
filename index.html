@@ -735,6 +735,9 @@ html body #app {
 #app .rnCompact .rnRead{color:#dcfffa}
 #app .gridMac>.svPanel{grid-column:1/-1;min-width:0;margin:0}
 #app .rnSpread .rnData .rbPanel .tools{flex-wrap:wrap}
+#app .gridMac .rnSpread:has(.flowGrid){grid-template-columns:minmax(0,1fr);gap:14px}
+#app .gridMac .rnRail:has(.flowGrid){display:block;padding:0;border:0}
+#app .gridMac .rnRail .flowGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:959px),(pointer:coarse){
  #app .rnCompact .rnHead>div small{display:none}
  #app .rnSpread.rnSolo{padding:6px 14px}
@@ -1615,7 +1618,7 @@ function go(code){close();page=+code[0];tabs[page]=+code[1];render()}
 function numeric(k,label){return field(k,label,inputs[k],'number')}
 function valuationUI(){
  const c=inputs
- return section('Valuation',opts('model',['Forward P/E','DCF','Reverse DCF'],model)+p(sub('เติมจากรายงานเมื่อมีข้อมูล · ปรับสมมติฐานได้'))+field('sym','Ticker',c.sym)+opts('currency',['USD','THB'],+(c.currency==='THB'))+'<div class="fields">'+numeric('price','ราคาต่อหุ้น')+(model?numeric('fcf','FCFE / หุ้น TTM'):numeric('eps','EPS ปีหน้า'))+'</div>'+'<span id="priceDate">'+sub(c.asof&&c.price?'วันที่ราคาจากรายงาน '+esc(c.asof):'ตรวจวันที่ราคาก่อนคำนวณ')+'</span><div id="inputOrigin">'+provenance()+'</div>'+(model?slider('g','Growth 5Y',-30,60,0.5,c.g,'%')+slider('r','Discount rate',4,25,0.25,c.r,'%')+slider('t','Terminal growth',0,5,0.25,c.t,'%'):slider('pe','Target P/E',1,100,0.5,c.pe))+'<div id="out" aria-live="polite">'+output()+'</div>'+tools(chip('snapshot','เก็บใน Memory'),chip('reset','ใช้ค่าจากรายงาน')))+report()
+ return section('Valuation',opts('model',['Forward P/E','DCF','Reverse DCF'],model)+p(sub('เติมจากรายงานเมื่อมีข้อมูล · ปรับสมมติฐานได้'))+field('sym','Ticker',c.sym)+opts('currency',['USD','THB'],+(c.currency==='THB'))+'<div class="fields">'+numeric('price','ราคาต่อหุ้น')+(model?numeric('fcf','FCFE / หุ้น TTM'):numeric('eps','EPS ปีหน้า'))+'</div>'+'<span id="priceDate">'+sub(c.asof&&c.price?'วันที่ราคาจากรายงาน '+esc(c.asof):'ตรวจวันที่ราคาก่อนคำนวณ')+'</span><div id="inputOrigin">'+provenance()+'</div>'+(model?slider('g','Growth 5Y',-30,60,0.5,c.g,'%')+slider('r','Discount rate',4,25,0.25,c.r,'%')+slider('t','Terminal growth',0,5,0.25,c.t,'%'):slider('pe','Target P/E',1,100,0.5,c.pe))+'<div id="out" aria-live="polite">'+output()+'</div>'+tools(chip('snapshot','เก็บใน Memory'),chip('reset','ใช้ค่าจากรายงาน')))+report(false)
 }
 function valid(){const c=inputs;return c.sym.trim()&&c.price>0&&(model?c.fcf>0&&c.r>c.t:c.eps>0)&&[c.price,model?c.fcf:c.eps].every(Number.isFinite)}
 function output(){
@@ -2304,9 +2307,9 @@ function rnEdition(code){
  return '<div class="rnEdition'+(!body&&!side&&!warning?' rnCompact':'')+'">'+head+'<div class="rnSpread'+(!body?' rnSolo':'')+'">'+text+
  '<div class="rnRail">'+(side?'<div class="rnData">'+side+'</div>':'')+summary+warning+actions+'</div></div></div>'
 }
-function report(){
+function report(includeEdition=true){
  const code=current()
- return rnEdition(code)+rbSummary(code)+tools(chip('listen','ฟัง / หยุด'),chip('save','＋ เก็บ'))
+ return (includeEdition?rnEdition(code):'')+rbSummary(code)+tools(chip('listen','ฟัง / หยุด'),chip('save','＋ เก็บ'))
 }
 const paper=document.createElement('dialog')
 paper.id='paper';paper.setAttribute('aria-label','อ่านบทวิเคราะห์');document.body.append(paper)
